@@ -1,7 +1,8 @@
 import { ArrowLeft, ChevronLeft, ChevronRight, Download, ImageIcon, Info, Search, X } from "lucide-react";
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useId, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { supabase } from "@/lib/supabaseClient";
+import detailStyles from "@/styles/wallpaperDetail.module.css";
 
 type Wallpaper = {
   id?: number | string;
@@ -149,6 +150,9 @@ function WallpaperDetail({ wallpapers, initialWallpaper, onClose }: { wallpapers
   const dialogRef = useRef<HTMLDialogElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const titleId = useId();
+  const infoId = useId();
+  const infoRef = useRef<HTMLDivElement>(null);
+  const [infoOpen, setInfoOpen] = useState(false);
   const [stage, setStage] = useState<"preview" | "consent" | "saved">("preview");
   const [accepted, setAccepted] = useState(false);
   const [downloading, setDownloading] = useState(false);
@@ -156,6 +160,8 @@ function WallpaperDetail({ wallpapers, initialWallpaper, onClose }: { wallpapers
   const [imageFailed, setImageFailed] = useState(false);
   const busyRef = useRef(false);
   const path = getWallpaperPath(wallpaper);
+  const [imageSize, setImageSize] = useState<{ path: string | null; ratio: number } | null>(null);
+  const imageRatio = imageSize?.path === path ? imageSize.ratio : 16 / 9;
   const title = getWallpaperTitle(wallpaper);
   const resolution = formatValue(wallpaper.resolution) ??
     (wallpaper.width && wallpaper.height ? `${wallpaper.width} × ${wallpaper.height}` : null);
@@ -176,12 +182,22 @@ function WallpaperDetail({ wallpapers, initialWallpaper, onClose }: { wallpapers
 
   useEffect(() => { headingRef.current?.focus({ preventScroll: true }); }, [stage]);
 
+  useEffect(() => {
+    if (!infoOpen) return;
+    const dismiss = (event: PointerEvent) => {
+      if (event.target instanceof Node && !infoRef.current?.contains(event.target)) setInfoOpen(false);
+    };
+    document.addEventListener("pointerdown", dismiss);
+    return () => document.removeEventListener("pointerdown", dismiss);
+  }, [infoOpen]);
+
   function navigate(offset: number) {
     const next = index + offset;
     if (stage !== "preview" || busyRef.current || next < 0 || next >= wallpapers.length) return;
     setDirection(offset);
     setIndex(next);
     setImageFailed(false);
+    setInfoOpen(false);
     setAccepted(false);
     setError(null);
   }
@@ -224,21 +240,23 @@ function WallpaperDetail({ wallpapers, initialWallpaper, onClose }: { wallpapers
           navigate(event.key === "ArrowLeft" ? -1 : 1);
         }
       }}
-      onCancel={(event) => { event.preventDefault(); if (!busyRef.current) onClose(); }}
+      onCancel={(event) => { event.preventDefault(); if (infoOpen) setInfoOpen(false); else if (!busyRef.current) onClose(); }}
       onClick={(event) => { if (event.target === event.currentTarget && !busyRef.current) onClose(); }}
       className="fixed inset-0 m-0 h-dvh max-h-dvh w-full max-w-none overflow-y-auto border-0 bg-black p-0 text-white backdrop:bg-black"
     >
-      <div className="mx-auto flex min-h-full w-full max-w-7xl flex-col" aria-busy={downloading}>
+      <div className="mx-auto flex min-h-full w-full flex-col" aria-busy={downloading}>
         <header className="sticky top-0 z-10 flex items-center justify-between gap-3 bg-black/95 px-4 py-3 backdrop-blur sm:px-6">
-          <h2 aria-live="polite" id={titleId} ref={headingRef} tabIndex={-1} className="min-w-0 break-words text-base font-medium outline-none">
+          <h2 aria-live="polite" id={titleId} ref={headingRef} tabIndex={-1} className={stage === "preview" ? "sr-only" : "min-w-0 break-words text-base font-medium outline-none"}>
             {stage === "consent" ? "다운로드 안내" : stage === "saved" ? "다운로드 시작" : title}
           </h2>
-          <button type="button" onClick={onClose} disabled={downloading} aria-label="상세 보기 닫기" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white/65 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white disabled:opacity-40"><X size={20} /></button>
+          {stage === "preview" && <p aria-live="polite" className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-[11px] tracking-[0.16em] tabular-nums text-white/40">{String(index + 1).padStart(2, "0")} <span className="px-2 text-white/20">/</span> {String(wallpapers.length).padStart(2, "0")}</p>}
+          <button type="button" onClick={onClose} disabled={downloading} aria-label="상세 보기 닫기" className="ml-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white/65 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white disabled:opacity-40"><X size={20} /></button>
         </header>
 
         {stage === "preview" ? (
-          <>
-            <div className="relative flex min-h-[35dvh] flex-1 items-center justify-center px-12 sm:px-16">
+          <div className={detailStyles.preview}>
+            <figure className={detailStyles.artwork} style={{ "--artwork-ratio": imageRatio } as CSSProperties}>
+            <div className={detailStyles.viewer}>
               <AnimatePresence initial={false} mode="wait" custom={direction}>
                 <motion.div
                   key={path}
@@ -253,32 +271,39 @@ function WallpaperDetail({ wallpapers, initialWallpaper, onClose }: { wallpapers
                   className="flex w-full items-center justify-center"
                 >
                   {imageFailed ? <p role="status" className="p-8 text-sm text-white/60">미리보기를 불러오지 못했습니다. 다운로드는 이용할 수 있습니다.</p> : (
-                    <img src={getWallpaperUrl(path)} alt={title} onError={() => setImageFailed(true)} draggable={false} className="max-h-[62dvh] w-full object-contain" />
+                    <img src={getWallpaperUrl(path)} alt={title} onLoad={(event) => { const image = event.currentTarget; if (image.naturalWidth && image.naturalHeight) setImageSize({ path, ratio: image.naturalWidth / image.naturalHeight }); }} onError={() => setImageFailed(true)} draggable={false} className={detailStyles.image} />
                   )}
                 </motion.div>
               </AnimatePresence>
-              <button type="button" onClick={() => navigate(-1)} disabled={index === 0} aria-label="이전 사진" className="absolute left-1 top-1/2 flex h-12 w-11 -translate-y-1/2 items-center justify-center rounded-full text-white/80 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white disabled:cursor-default disabled:opacity-20 sm:left-2"><ChevronLeft size={30} strokeWidth={1.5} /></button>
-              <button type="button" onClick={() => navigate(1)} disabled={index === wallpapers.length - 1} aria-label="다음 사진" className="absolute right-1 top-1/2 flex h-12 w-11 -translate-y-1/2 items-center justify-center rounded-full text-white/80 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white disabled:cursor-default disabled:opacity-20 sm:right-2"><ChevronRight size={30} strokeWidth={1.5} /></button>
+              <button type="button" onClick={() => navigate(-1)} disabled={index === 0} aria-label="이전 사진" className={`${detailStyles.previous} ${detailStyles.navigation}`}><ChevronLeft size={30} strokeWidth={1.5} /></button>
+              <button type="button" onClick={() => navigate(1)} disabled={index === wallpapers.length - 1} aria-label="다음 사진" className={`${detailStyles.next} ${detailStyles.navigation}`}><ChevronRight size={30} strokeWidth={1.5} /></button>
             </div>
-            <p aria-live="polite" className="mt-3 text-center text-xs tabular-nums text-white/45">{index + 1} / {wallpapers.length}</p>
-            <div className="space-y-4 p-5 sm:px-7 sm:py-6">
-              {wallpaper.subtitle && <p className="break-words text-base text-white/85">{String(wallpaper.subtitle)}</p>}
-              {wallpaper.description && <p className="whitespace-pre-line break-words text-sm leading-7 text-white/65">{String(wallpaper.description)}</p>}
-              {resolution && <p className="text-xs text-white/50">해상도 {resolution}</p>}
-              {details.length > 0 && (
-                <details key={path} className="border-t border-white/10 pt-3 text-xs text-white/50">
-                  <summary className="cursor-pointer py-2 focus-visible:outline-2 focus-visible:outline-white">파일 상세 정보</summary>
-                  <dl className="mt-2 grid gap-3 pb-2">
-                    {details.map(([key, value]) => <div key={key} className="grid grid-cols-[100px_minmax(0,1fr)] gap-3"><dt>{formatLabel(key)}</dt><dd className="[overflow-wrap:anywhere]">{formatValue(value)}</dd></div>)}
-                  </dl>
-                </details>
-              )}
-            </div>
-            <footer className="mt-auto flex flex-col items-start gap-4 p-5 pb-[max(20px,env(safe-area-inset-bottom))] sm:flex-row sm:items-center sm:justify-between sm:px-7">
-              <p className="max-w-3xl flex-1 text-xs leading-6 text-white/50">{getOriginText(path)} 개인 감상 및 소장 목적으로만 저장할 수 있으며, 상업적 사용, 재판매, 재배포, 무단 수정 및 2차 가공은 허용되지 않습니다.</p>
-              <button type="button" onClick={() => { setAccepted(false); setStage("consent"); }} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-white px-6 text-sm font-medium text-black hover:bg-white/90 sm:w-auto"><Download size={17} /> 다운로드</button>
-            </footer>
-          </>
+            <figcaption className={detailStyles.caption}>
+              <div className={detailStyles.identity}>
+                <div className="min-w-0">
+                  <h3 className={detailStyles.title} title={title}>{title}</h3>
+                  {wallpaper.subtitle && <p className={detailStyles.subtitle} title={String(wallpaper.subtitle)}>{String(wallpaper.subtitle)}</p>}
+                </div>
+                {resolution && <p className={detailStyles.resolution}>{resolution}</p>}
+              </div>
+              <div className={detailStyles.actions}>
+                {(details.length > 0 || wallpaper.description) && (
+                  <div ref={infoRef} className={detailStyles.infoAnchor}>
+                    <button type="button" aria-label="파일 상세 정보" aria-expanded={infoOpen} aria-controls={infoId} onClick={() => setInfoOpen((value) => !value)} className={detailStyles.infoButton}><Info size={19} strokeWidth={1.5} /></button>
+                    {infoOpen && <section id={infoId} aria-label="파일 상세 정보" className={detailStyles.infoPanel}>
+                      <h4 className="mb-4 text-sm font-medium text-white/85">파일 정보</h4>
+                      {wallpaper.description && <p className="mb-4 whitespace-pre-line break-words text-sm leading-6 text-white/65">{String(wallpaper.description)}</p>}
+                      <dl className="grid gap-3 text-xs text-white/55">
+                        {details.map(([key, value]) => <div key={key} className="grid grid-cols-[80px_minmax(0,1fr)] gap-3"><dt>{formatLabel(key)}</dt><dd className="text-white/80 [overflow-wrap:anywhere]">{formatValue(value)}</dd></div>)}
+                      </dl>
+                    </section>}
+                  </div>
+                )}
+                <button type="button" onClick={() => { setInfoOpen(false); setAccepted(false); setStage("consent"); }} className={detailStyles.downloadButton}><Download size={17} /> 다운로드</button>
+              </div>
+            </figcaption>
+            </figure>
+          </div>
         ) : (
           <div className="mx-auto w-full max-w-xl space-y-5 p-5 pb-[max(20px,env(safe-area-inset-bottom))] sm:p-8">
             {stage === "consent" ? (
