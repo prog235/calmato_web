@@ -193,8 +193,8 @@ export default function LoginPage() {
       </Head>
 
       <main className="min-h-screen overflow-hidden bg-[#0a0a0a]">
-        <section className="grid min-h-screen page-gutter py-6 md:grid-cols-2 lg:gap-14">
-          <div className="hidden min-h-[calc(100vh-3rem)] md:block">
+        <section className="grid min-h-screen page-gutter py-6 lg:grid-cols-2 lg:gap-14">
+          <div className="hidden min-h-[calc(100dvh-3rem)] lg:block">
             <div className="relative h-full overflow-hidden rounded-[20px] border border-white/8 bg-white/[0.025]">
               <video
                 src={LOGIN_VIDEO_SRC}
@@ -208,18 +208,18 @@ export default function LoginPage() {
             </div>
           </div>
 
-          <div className="relative flex min-h-[calc(100vh-3rem)] items-center justify-center px-0 py-12 md:px-8 lg:px-12">
+          <div className="relative flex min-h-[calc(100dvh-3rem)] min-w-0 items-center justify-center px-0 py-14 sm:px-6 lg:px-12">
             <button
               type="button"
               onClick={() => router.push(nextPath)}
-              className="absolute right-0 top-0 inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-white/70 transition hover:bg-white/15 hover:text-white md:right-1 md:top-1"
+              className="absolute right-0 top-0 inline-flex h-11 w-11 items-center justify-center rounded-lg bg-white/10 text-white/70 transition hover:bg-white/15 hover:text-white md:right-1 md:top-1"
               aria-label="닫기"
             >
               <X size={18} strokeWidth={1.8} />
             </button>
 
             <div className="w-full max-w-[430px]">
-              <h1 className="font-serif text-[36px] font-medium leading-none tracking-normal text-white">
+              <h1 className="font-serif text-[30px] sm:text-[36px] font-medium leading-none tracking-normal text-white">
                 Calmato
               </h1>
 
@@ -240,7 +240,7 @@ export default function LoginPage() {
                     onChange={(e) => setEmail(e.target.value)}
                     type="email"
                     autoComplete="email"
-                    className="mt-2 h-6 w-full bg-transparent text-sm text-white/90 outline-none placeholder:text-white/25"
+                    className="mt-2 min-h-9 w-full bg-transparent text-base lg:text-sm text-white/90 outline-none placeholder:text-white/25"
                     aria-label="이메일"
                   />
                 </div>
@@ -271,7 +271,7 @@ export default function LoginPage() {
                     onChange={(e) => setPassword(e.target.value)}
                     type={showPassword ? "text" : "password"}
                     autoComplete="current-password"
-                    className="mt-2 h-6 w-full bg-transparent text-sm text-white/90 outline-none placeholder:text-white/25"
+                    className="mt-2 min-h-9 w-full bg-transparent text-base lg:text-sm text-white/90 outline-none placeholder:text-white/25"
                     aria-label="비밀번호"
                   />
                 </div>
@@ -318,7 +318,7 @@ export default function LoginPage() {
                   type="button"
                   onClick={() => signInWithOAuth("kakao")}
                   disabled={loading}
-                  className="flex h-[38px] w-full items-center justify-center gap-2 rounded-full bg-[#FEE500] px-4 text-xs font-medium text-black transition hover:bg-[#FEE500]/90 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#FEE500] px-4 text-xs font-medium text-black transition hover:bg-[#FEE500]/90 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   <span aria-hidden className="text-sm font-bold leading-none">
                     K
@@ -330,7 +330,7 @@ export default function LoginPage() {
                   type="button"
                   onClick={() => signInWithOAuth("google")}
                   disabled={loading}
-                  className="flex h-[38px] w-full items-center justify-center gap-2 rounded-full bg-white px-4 text-xs font-medium text-black transition hover:bg-white/92 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-white px-4 text-xs font-medium text-black transition hover:bg-white/92 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   <span aria-hidden className="text-base font-bold leading-none text-[#4285f4]">
                     G

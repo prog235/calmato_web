@@ -161,7 +161,7 @@ export default function PostCard(props: PostCardProps) {
 
         <div className="relative flex min-h-[210px] flex-col px-4 pt-4 pb-4 sm:min-h-[220px] sm:px-5 sm:pt-5">
           {/* Top meta */}
-          <div className="mb-4 flex items-start justify-between gap-2 text-[12px] text-white/60 sm:items-center sm:text-[13px]">
+          <div className="mb-4 flex flex-wrap items-start justify-between gap-2 sm:flex-nowrap text-[12px] text-white/60 sm:items-center sm:text-[13px]">
             <span className="inline-flex h-6 min-w-0 items-center gap-3">
               <ProfileAvatar
                 imagePath={profileImagePath}
@@ -202,7 +202,7 @@ export default function PostCard(props: PostCardProps) {
                 type="button"
                 onClick={handleLike}
                 disabled={isLikeLoading}
-                className="relative z-10 flex items-center gap-1.5 transition hover:text-white"
+                className="relative z-10 -my-2 flex min-h-11 items-center gap-1.5 transition hover:text-white"
               >
                 <Heart
                   size={17}

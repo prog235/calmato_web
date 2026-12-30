@@ -299,7 +299,7 @@ export default function Navbar() {
         <button
           type="button"
           onClick={() => setIsProfileOpen(false)}
-          className="absolute right-5 top-5 text-white/65 transition hover:text-white"
+          className="absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-full text-white/65 transition hover:text-white"
           aria-label="닫기"
         >
           <X size={20} />
@@ -376,12 +376,12 @@ export default function Navbar() {
                   {renderNicknameHelper()}
                 </div>
               ) : (
-                <h2 className="text-xl font-semibold text-white">
+                <h2 className="break-words text-xl font-semibold text-white">
                   {profile.nickname}
                 </h2>
               )}
 
-              <p className="mt-2 subtext">{profile.email}</p>
+              <p className="mt-2 break-all text-sm subtext">{profile.email}</p>
             </div>
 
             <button
@@ -391,7 +391,7 @@ export default function Navbar() {
                 setNextNickname(profile.nickname);
                 setDup({ state: "idle" });
               }}
-              className="mt-6 inline-flex items-center gap-2 rounded-full border border-white/16 px-5 py-2 text-sm text-white/78 transition hover:border-white/32 hover:bg-white/8 hover:text-white"
+              className="mt-6 inline-flex items-center gap-2 min-h-11 rounded-full border border-white/16 px-5 py-2 text-sm text-white/78 transition hover:border-white/32 hover:bg-white/8 hover:text-white"
             >
               <Pencil size={15} />
               {isEditingNickname ? "수정 취소" : "닉네임 변경"}
@@ -401,7 +401,7 @@ export default function Navbar() {
               <button
                 type="button"
                 onClick={logout}
-                className="text-sm text-white/45 transition hover:text-white/80"
+                className="min-h-11 text-sm text-white/45 transition hover:text-white/80"
               >
                 로그아웃
               </button>
@@ -635,12 +635,12 @@ export default function Navbar() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.45, ease: "easeInOut" }}
-              className="absolute right-0 top-14 z-50 min-h-[380px] w-[280px] origin-top-right rounded-2xl border border-white/15 bg-[#151515]/90 p-7 text-center shadow-[0_30px_80px_rgba(0,0,0,0.88),0_0_0_1px_rgba(255,255,255,0.05),0_0_36px_rgba(255,255,255,0.08)] backdrop-blur-md"
+              className="absolute right-0 top-14 z-50 max-h-[calc(100dvh-7rem)] min-h-[min(380px,calc(100dvh-7rem))] w-[280px] max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain origin-top-right rounded-2xl border border-white/15 bg-[#151515]/90 p-7 text-center shadow-[0_30px_80px_rgba(0,0,0,0.88),0_0_0_1px_rgba(255,255,255,0.05),0_0_36px_rgba(255,255,255,0.08)] backdrop-blur-md"
             >
               <button
                 type="button"
                 onClick={() => setIsProfileOpen(false)}
-                className="absolute right-5 top-5 text-white/65 transition hover:text-white"
+                className="absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-full text-white/65 transition hover:text-white"
                 aria-label="닫기"
               >
                 <X size={20} />
@@ -717,12 +717,12 @@ export default function Navbar() {
                         {renderNicknameHelper()}
                       </div>
                     ) : (
-                      <h2 className="text-xl font-semibold text-white">
+                      <h2 className="break-words text-xl font-semibold text-white">
                         {profile.nickname}
                       </h2>
                     )}
 
-                    <p className="mt-2 subtext">{profile.email}</p>
+                    <p className="mt-2 break-all text-sm subtext">{profile.email}</p>
                   </div>
 
                   <button
@@ -732,7 +732,7 @@ export default function Navbar() {
                       setNextNickname(profile.nickname);
                       setDup({ state: "idle" });
                     }}
-                    className="mt-6 inline-flex items-center gap-2 rounded-full border border-white/16 px-5 py-2 text-sm text-white/78 transition hover:border-white/32 hover:bg-white/8 hover:text-white"
+                    className="mt-6 inline-flex items-center gap-2 min-h-11 rounded-full border border-white/16 px-5 py-2 text-sm text-white/78 transition hover:border-white/32 hover:bg-white/8 hover:text-white"
                   >
                     <Pencil size={15} />
                     {isEditingNickname ? "수정 취소" : "닉네임 변경"}
@@ -742,7 +742,7 @@ export default function Navbar() {
                     <button
                       type="button"
                       onClick={logout}
-                      className="text-sm text-white/45 transition hover:text-white/80"
+                      className="min-h-11 text-sm text-white/45 transition hover:text-white/80"
                     >
                       로그아웃
                     </button>
@@ -783,7 +783,7 @@ export default function Navbar() {
                 <button
                   type="button"
                   onClick={closeMobileMenu}
-                  className="flex h-10 w-10 items-center justify-center rounded-xl text-white/58 transition hover:bg-white/[0.07] hover:text-white"
+                  className="flex h-11 w-11 items-center justify-center rounded-xl text-white/58 transition hover:bg-white/[0.07] hover:text-white"
                   aria-label="메뉴 닫기"
                 >
                   <X size={19} strokeWidth={1.8} aria-hidden="true" />

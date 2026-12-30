@@ -1112,3 +1112,25 @@
   cursor: default;
   opacity: 0.45;
 }
+
+/* Long links and attached media must fit without widening the article. */
+.body, .commentContent, .title { overflow-wrap: anywhere; }
+.body img, .body video, .body iframe { max-width: 100%; }
+@media (max-width: 1023px) {
+  .commentComposer textarea, .replyComposer textarea, .editCommentComposer textarea,
+  .editPostContentInput { font-size: 16px; }
+  .commentDropdown button, .commentMenuButton, .editPostActions button,
+  .editCommentActions button { min-height: 44px; }
+  .reportPopover { max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain; }
+  .reportPopoverHeader button { width: 44px; height: 44px; }
+  .reportReasonItem, .reportPopoverActions button { min-height: 44px; }
+  .editPostFooter { flex-wrap: wrap; }
+}
+@media (max-width: 639px) {
+  .commentComposer { grid-template-columns: auto minmax(0, 1fr); }
+  .commentComposer button { grid-column: 2; }
+  .replyComposerField { grid-template-columns: minmax(0, 1fr); }
+  .replyComposerButtons { justify-content: flex-end; }
+  .replyComposerButtons button { min-height: 44px !important; }
+  .reportPopover { top: auto !important; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); left: 12px !important; width: auto; transform: none !important; }
+}

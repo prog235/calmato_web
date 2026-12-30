@@ -1,7 +1,6 @@
-import { Download, Info, Search } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
-
-import HorizontalCarousel from "@/components/archive/HorizontalCarousel";
+import { ArrowLeft, ChevronLeft, ChevronRight, Download, ImageIcon, Info, Search, X } from "lucide-react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { supabase } from "@/lib/supabaseClient";
 
 type Wallpaper = {
@@ -20,8 +19,11 @@ type Wallpaper = {
 type FolderFilter = "all" | "created" | "taken";
 
 const WALLPAPERS_BUCKET = "wallpapers";
-const FEATURE_MIN_HEIGHT = 420;
-const folderFilterOptions: FolderFilter[] = ["all", "created", "taken"];
+const folderFilters: { value: FolderFilter; label: string }[] = [
+  { value: "all", label: "전체" },
+  { value: "created", label: "제작 이미지" },
+  { value: "taken", label: "직접 촬영" },
+];
 
 const labelMap: Record<string, string> = {
   id: "ID",
@@ -139,355 +141,242 @@ function matchesSearch(wallpaper: Wallpaper, query: string) {
   return title.includes(keyword) || subtitle.includes(keyword);
 }
 
-export default function ThumbnailsView() {
-  const [wallpapers, setWallpapers] = useState<Wallpaper[]>([]);
-  const [selectedPath, setSelectedPath] = useState<string | null>(null);
-  const [folderFilter, setFolderFilter] = useState<FolderFilter>("all");
-  const [searchQuery, setSearchQuery] = useState("");
+function WallpaperDetail({ wallpapers, initialWallpaper, onClose }: { wallpapers: Wallpaper[]; initialWallpaper: Wallpaper; onClose: () => void }) {
+  const [index, setIndex] = useState(() => Math.max(0, wallpapers.findIndex((item) => getWallpaperPath(item) === getWallpaperPath(initialWallpaper))));
+  const [direction, setDirection] = useState(1);
+  const reduceMotion = useReducedMotion();
+  const wallpaper = wallpapers[index];
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const titleId = useId();
+  const [stage, setStage] = useState<"preview" | "consent" | "saved">("preview");
   const [accepted, setAccepted] = useState(false);
-  const [loading, setLoading] = useState(true);
   const [downloading, setDownloading] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [imageFrameHeight, setImageFrameHeight] = useState<number | null>(null);
-  const imageFrameRef = useRef<HTMLDivElement | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [imageFailed, setImageFailed] = useState(false);
+  const busyRef = useRef(false);
+  const path = getWallpaperPath(wallpaper);
+  const title = getWallpaperTitle(wallpaper);
+  const resolution = formatValue(wallpaper.resolution) ??
+    (wallpaper.width && wallpaper.height ? `${wallpaper.width} × ${wallpaper.height}` : null);
+  const details = Object.entries(wallpaper).filter(([key, value]) =>
+    key !== "resolution" && !hiddenDetailKeys.has(key) && formatValue(value) !== null
+  );
 
   useEffect(() => {
-    let cancelled = false;
-
-    async function loadWallpapers() {
-      setLoading(true);
-      setErrorMessage(null);
-
-      const { data, error } = await supabase.from("wallpapers").select("*");
-
-      if (cancelled) return;
-
-      if (error) {
-        setErrorMessage(error.message);
-        setLoading(false);
-        return;
-      }
-
-      const rows = ((data ?? []) as Wallpaper[]).filter((row) => getWallpaperPath(row));
-      setWallpapers(rows);
-      setSelectedPath(getWallpaperPath(rows[0] ?? null));
-      setLoading(false);
-    }
-
-    void loadWallpapers();
-
+    const dialog = dialogRef.current;
+    const previousOverflow = document.body.style.overflow;
+    dialog?.showModal();
+    document.body.style.overflow = "hidden";
     return () => {
-      cancelled = true;
+      dialog?.close();
+      document.body.style.overflow = previousOverflow;
     };
   }, []);
 
-  useEffect(() => {
-    const frame = imageFrameRef.current;
-    if (!frame) return;
+  useEffect(() => { headingRef.current?.focus({ preventScroll: true }); }, [stage]);
 
-    const updateHeight = () => {
-      setImageFrameHeight(frame.getBoundingClientRect().height);
-    };
+  function navigate(offset: number) {
+    const next = index + offset;
+    if (stage !== "preview" || busyRef.current || next < 0 || next >= wallpapers.length) return;
+    setDirection(offset);
+    setIndex(next);
+    setImageFailed(false);
+    setAccepted(false);
+    setError(null);
+  }
 
-    updateHeight();
-
-    const observer = new ResizeObserver(updateHeight);
-    observer.observe(frame);
-
-    return () => observer.disconnect();
-  }, [selectedPath]);
-
-  const visibleWallpapers = useMemo(() => {
-    return wallpapers.filter((wallpaper) => {
-      const matchesFolder =
-        folderFilter === "all" || getFolder(getWallpaperPath(wallpaper)) === folderFilter;
-
-      return matchesFolder && matchesSearch(wallpaper, searchQuery);
-    });
-  }, [folderFilter, searchQuery, wallpapers]);
-
-  const selectedWallpaper = useMemo(() => {
-    return wallpapers.find((wallpaper) => getWallpaperPath(wallpaper) === selectedPath) ?? wallpapers[0] ?? null;
-  }, [selectedPath, wallpapers]);
-
-  const selectedImagePath = getWallpaperPath(selectedWallpaper);
-  const selectedUrl = getWallpaperUrl(selectedImagePath);
-  const title = getWallpaperTitle(selectedWallpaper);
-  const width = formatValue(selectedWallpaper?.width);
-  const height = formatValue(selectedWallpaper?.height);
-  const resolution = selectedWallpaper?.resolution ?? (width && height ? `${width} * ${height}` : null);
-  const details = selectedWallpaper
-    ? [
-        ...(resolution ? [["resolution", resolution] as [string, unknown]] : []),
-        ...Object.entries(selectedWallpaper).filter(([key]) => key !== "resolution"),
-      ]
-        .filter(([key]) => !hiddenDetailKeys.has(key))
-        .filter(([, value]) => formatValue(value) !== null)
-        .sort(([a], [b]) => {
-          const order = ["resolution", "file_format", "format", "color_mode", "color_profile", "production_method", "method"];
-          const aIndex = order.indexOf(a);
-          const bIndex = order.indexOf(b);
-          if (aIndex === -1 && bIndex === -1) return 0;
-          if (aIndex === -1) return 1;
-          if (bIndex === -1) return -1;
-          return aIndex - bIndex;
-        })
-    : [];
-  const activeFilterIndex = folderFilterOptions.indexOf(folderFilter);
-
-  async function downloadSelectedWallpaper() {
-    if (!selectedImagePath || !accepted || downloading) return;
-
+  async function download() {
+    if (!path || !accepted || busyRef.current || stage !== "consent") return;
+    busyRef.current = true;
     setDownloading(true);
-
+    setError(null);
     try {
-      const { data, error } = await supabase.storage
-        .from(WALLPAPERS_BUCKET)
-        .download(selectedImagePath);
-
-      if (error || !data) throw error;
-
+      const { data, error: downloadError } = await supabase.storage.from(WALLPAPERS_BUCKET).download(path);
+      if (downloadError || !data) throw downloadError;
       const url = URL.createObjectURL(data);
       const link = document.createElement("a");
       link.href = url;
-      link.download = getDownloadName(selectedImagePath);
+      link.download = getDownloadName(path);
       document.body.appendChild(link);
       link.click();
       link.remove();
-      URL.revokeObjectURL(url);
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setStage("saved");
+      setAccepted(false);
     } catch {
-      setErrorMessage("파일 다운로드 중 오류가 발생했습니다.");
+      setError("다운로드하지 못했습니다. 연결을 확인하고 다시 시도해 주세요.");
     } finally {
+      busyRef.current = false;
       setDownloading(false);
     }
   }
 
-  if (loading) {
-    return <div className="subtext">Loading wallpapers...</div>;
-  }
+  return (
+    <dialog
+      ref={dialogRef}
+      aria-labelledby={titleId}
+      onKeyDown={(event) => {
+        if (stage !== "preview" || event.altKey || event.ctrlKey || event.metaKey) return;
+        if (event.target instanceof HTMLElement && event.target.closest("input, textarea, select, [contenteditable=true]")) return;
+        if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+          event.preventDefault();
+          navigate(event.key === "ArrowLeft" ? -1 : 1);
+        }
+      }}
+      onCancel={(event) => { event.preventDefault(); if (!busyRef.current) onClose(); }}
+      onClick={(event) => { if (event.target === event.currentTarget && !busyRef.current) onClose(); }}
+      className="fixed inset-0 m-0 h-dvh max-h-dvh w-full max-w-none overflow-y-auto border-0 bg-black p-0 text-white backdrop:bg-black"
+    >
+      <div className="mx-auto flex min-h-full w-full max-w-7xl flex-col" aria-busy={downloading}>
+        <header className="sticky top-0 z-10 flex items-center justify-between gap-3 bg-black/95 px-4 py-3 backdrop-blur sm:px-6">
+          <h2 aria-live="polite" id={titleId} ref={headingRef} tabIndex={-1} className="min-w-0 break-words text-base font-medium outline-none">
+            {stage === "consent" ? "다운로드 안내" : stage === "saved" ? "다운로드 시작" : title}
+          </h2>
+          <button type="button" onClick={onClose} disabled={downloading} aria-label="상세 보기 닫기" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white/65 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white disabled:opacity-40"><X size={20} /></button>
+        </header>
 
-  if (errorMessage && wallpapers.length === 0) {
-    return (
-      <div className="rounded-lg border border-white/10 p-6 text-sm text-red-300">
-        {errorMessage}
+        {stage === "preview" ? (
+          <>
+            <div className="relative flex min-h-[35dvh] flex-1 items-center justify-center px-12 sm:px-16">
+              <AnimatePresence initial={false} mode="wait" custom={direction}>
+                <motion.div
+                  key={path}
+                  custom={direction}
+                  variants={{
+                    enter: (value: number) => ({ opacity: reduceMotion ? 1 : 0, x: reduceMotion ? 0 : value * 18 }),
+                    center: { opacity: 1, x: 0 },
+                    exit: (value: number) => ({ opacity: reduceMotion ? 1 : 0, x: reduceMotion ? 0 : value * -18 }),
+                  }}
+                  initial="enter" animate="center" exit="exit"
+                  transition={{ duration: reduceMotion ? 0 : 0.16, ease: "easeOut" }}
+                  className="flex w-full items-center justify-center"
+                >
+                  {imageFailed ? <p role="status" className="p-8 text-sm text-white/60">미리보기를 불러오지 못했습니다. 다운로드는 이용할 수 있습니다.</p> : (
+                    <img src={getWallpaperUrl(path)} alt={title} onError={() => setImageFailed(true)} draggable={false} className="max-h-[62dvh] w-full object-contain" />
+                  )}
+                </motion.div>
+              </AnimatePresence>
+              <button type="button" onClick={() => navigate(-1)} disabled={index === 0} aria-label="이전 사진" className="absolute left-1 top-1/2 flex h-12 w-11 -translate-y-1/2 items-center justify-center rounded-full text-white/80 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white disabled:cursor-default disabled:opacity-20 sm:left-2"><ChevronLeft size={30} strokeWidth={1.5} /></button>
+              <button type="button" onClick={() => navigate(1)} disabled={index === wallpapers.length - 1} aria-label="다음 사진" className="absolute right-1 top-1/2 flex h-12 w-11 -translate-y-1/2 items-center justify-center rounded-full text-white/80 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white disabled:cursor-default disabled:opacity-20 sm:right-2"><ChevronRight size={30} strokeWidth={1.5} /></button>
+            </div>
+            <p aria-live="polite" className="mt-3 text-center text-xs tabular-nums text-white/45">{index + 1} / {wallpapers.length}</p>
+            <div className="space-y-4 p-5 sm:px-7 sm:py-6">
+              {wallpaper.subtitle && <p className="break-words text-base text-white/85">{String(wallpaper.subtitle)}</p>}
+              {wallpaper.description && <p className="whitespace-pre-line break-words text-sm leading-7 text-white/65">{String(wallpaper.description)}</p>}
+              {resolution && <p className="text-xs text-white/50">해상도 {resolution}</p>}
+              {details.length > 0 && (
+                <details key={path} className="border-t border-white/10 pt-3 text-xs text-white/50">
+                  <summary className="cursor-pointer py-2 focus-visible:outline-2 focus-visible:outline-white">파일 상세 정보</summary>
+                  <dl className="mt-2 grid gap-3 pb-2">
+                    {details.map(([key, value]) => <div key={key} className="grid grid-cols-[100px_minmax(0,1fr)] gap-3"><dt>{formatLabel(key)}</dt><dd className="[overflow-wrap:anywhere]">{formatValue(value)}</dd></div>)}
+                  </dl>
+                </details>
+              )}
+            </div>
+            <footer className="mt-auto flex flex-col items-start gap-4 p-5 pb-[max(20px,env(safe-area-inset-bottom))] sm:flex-row sm:items-center sm:justify-between sm:px-7">
+              <p className="max-w-3xl flex-1 text-xs leading-6 text-white/50">{getOriginText(path)} 개인 감상 및 소장 목적으로만 저장할 수 있으며, 상업적 사용, 재판매, 재배포, 무단 수정 및 2차 가공은 허용되지 않습니다.</p>
+              <button type="button" onClick={() => { setAccepted(false); setStage("consent"); }} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-white px-6 text-sm font-medium text-black hover:bg-white/90 sm:w-auto"><Download size={17} /> 다운로드</button>
+            </footer>
+          </>
+        ) : (
+          <div className="mx-auto w-full max-w-xl space-y-5 p-5 pb-[max(20px,env(safe-area-inset-bottom))] sm:p-8">
+            {stage === "consent" ? (
+              <>
+                <button type="button" disabled={downloading} onClick={() => { setStage("preview"); setError(null); setAccepted(false); }} className="flex min-h-11 items-center gap-2 text-sm text-white/60 hover:text-white disabled:opacity-40"><ArrowLeft size={16} /> 사진으로 돌아가기</button>
+                <p className="break-words text-sm text-white/55">{title}</p>
+                <p className="flex items-start gap-3 text-sm leading-7 text-white/80"><Info size={20} className="mt-1 shrink-0" /><span>{getOriginText(path)} 개인 감상 및 소장 목적으로만 저장할 수 있으며, 상업적 사용, 재판매, 재배포, 무단 수정 및 2차 가공은 허용되지 않습니다.</span></p>
+                <label className="flex min-h-11 cursor-pointer items-start gap-3 text-sm leading-6 text-white/80"><input type="checkbox" checked={accepted} disabled={downloading} onChange={(event) => setAccepted(event.target.checked)} className="mt-1 h-4 w-4 shrink-0 accent-white" />위 안내 사항을 확인했으며, 이에 동의합니다.</label>
+                {error && <p role="alert" className="text-sm text-red-300">{error}</p>}
+                <button type="button" disabled={!accepted || downloading} onClick={download} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-white px-5 text-sm font-medium text-black hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-40"><Download size={17} />{downloading ? "다운로드 중..." : "동의하고 다운로드"}</button>
+              </>
+            ) : (
+              <>
+                <p role="status" className="text-sm leading-7 text-white/80">다운로드를 시작했습니다. 브라우저의 다운로드 목록을 확인해 주세요.</p>
+                <button type="button" onClick={onClose} className="min-h-11 w-full rounded-lg bg-white px-5 text-sm font-medium text-black">목록으로 돌아가기</button>
+              </>
+            )}
+          </div>
+        )}
       </div>
-    );
-  }
+    </dialog>
+  );
+}
+
+export default function ThumbnailsView() {
+  const [wallpapers, setWallpapers] = useState<Wallpaper[]>([]);
+  const [selected, setSelected] = useState<Wallpaper | null>(null);
+  const [folderFilter, setFolderFilter] = useState<FolderFilter>("all");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const openerRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function load() {
+      setLoading(true);
+      setError(null);
+      try {
+        const { data, error: loadError } = await supabase.from("wallpapers").select("*");
+        if (loadError) throw loadError;
+        if (!cancelled) setWallpapers(((data ?? []) as Wallpaper[]).filter((row) => getWallpaperPath(row)));
+      } catch {
+        if (!cancelled) setError("이미지를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.");
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+    void load();
+    return () => { cancelled = true; };
+  }, [attempt]);
+
+  const visibleWallpapers = useMemo(() => wallpapers.filter((wallpaper) =>
+    (folderFilter === "all" || getFolder(getWallpaperPath(wallpaper)) === folderFilter) && matchesSearch(wallpaper, searchQuery)
+  ), [wallpapers, folderFilter, searchQuery]);
 
   return (
-    <section
-      className="space-y-10"
-      onContextMenu={(event) => event.preventDefault()}
-    >
-      {selectedWallpaper ? (
-        <div className="grid min-w-0 gap-10 lg:min-w-[1180px] lg:grid-cols-[minmax(760px,1.7fr)_minmax(340px,0.98fr)]">
-          <div
-            className="relative mt-3 flex min-w-0 items-start lg:min-w-[760px]"
-            style={{ minHeight: FEATURE_MIN_HEIGHT }}
-          >
-            <div
-              ref={imageFrameRef}
-              className="relative aspect-[16/9] w-full overflow-hidden bg-white/[0.025] shadow-[0_24px_80px_rgba(0,0,0,0.35)]"
-              style={{
-                clipPath:
-                  "polygon(24px 0, 100% 0, 100% calc(100% - 24px), calc(100% - 24px) 100%, 0 100%, 0 24px)",
-              }}
-            >
-              <img
-                src={selectedUrl}
-                alt={title}
-                draggable={false}
-                className="h-full w-full object-cover"
-              />
-              <div className="pointer-events-none absolute inset-0 bg-black/12" />
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute left-0 top-6 h-px w-9 origin-left -rotate-45 bg-white/20 shadow-[0_0_10px_rgba(255,255,255,0.16)]"
-              />
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute bottom-6 right-0 h-px w-9 origin-right -rotate-45 bg-white/20 shadow-[0_0_10px_rgba(255,255,255,0.16)]"
-              />
-            </div>
-          </div>
-
-          <aside
-            className="mt-3 flex flex-col overflow-y-auto rounded-lg border border-white/10 bg-white/[0.035] p-5"
-            style={{
-              minHeight: FEATURE_MIN_HEIGHT,
-              ...(imageFrameHeight ? { height: imageFrameHeight } : {}),
-            }}
-          >
-            <h2 className="text-[15px] font-semibold leading-6 text-white">
-              {title}
-            </h2>
-
-          {selectedWallpaper.subtitle ? (
-            <p className="mt-1 text-sm leading-6 text-white/72">
-              {String(selectedWallpaper.subtitle)}
-            </p>
-          ) : null}
-
-          {selectedWallpaper.description ? (
-            <p className="mt-2 text-sm leading-6 text-white/70">
-              {String(selectedWallpaper.description)}
-            </p>
-          ) : null}
-
-          <div className="mt-5 border-t border-white/8 pt-4">
-            <dl className="space-y-2.5 text-xs">
-              {details.map(([key, value]) => {
-                const formatted = formatValue(value);
-                if (!formatted) return null;
-
-                return (
-                  <div key={key} className="grid grid-cols-[82px_minmax(0,1fr)] gap-4">
-                    <dt className="text-white/42">{formatLabel(key)}</dt>
-                    <dd className="break-words text-white/68">{formatted}</dd>
-                  </div>
-                );
-              })}
-            </dl>
-          </div>
-
-          <div className="mt-auto pt-5">
-            <div className="rounded-md border border-white/10 p-4">
-              <div className="flex gap-3">
-                <Info size={18} className="mt-0.5 shrink-0 text-white/80" />
-                <p className="text-xs leading-5 text-white/72">
-                  {getOriginText(selectedImagePath)} 개인 감상 및 소장 목적으로만 저장할 수 있으며,
-                  상업적 사용, 재판매, 재배포, 무단 수정 및 2차 가공은 허용되지 않습니다.
-                </p>
-              </div>
-            </div>
-
-            <label className="mt-5 flex items-center gap-3 text-xs text-white/55">
-              <input
-                type="checkbox"
-                checked={accepted}
-                onChange={(event) => setAccepted(event.target.checked)}
-                className="h-4 w-4 rounded border-white/20 bg-white/5"
-              />
-              위 안내 사항을 확인했으며, 이에 동의합니다.
-            </label>
-
-            {errorMessage ? (
-              <p className="mt-3 text-xs text-red-300">{errorMessage}</p>
-            ) : null}
-
-            <button
-              type="button"
-              onClick={downloadSelectedWallpaper}
-              disabled={!accepted || downloading}
-              className="mt-5 flex h-10 w-full items-center justify-center gap-2 rounded-md bg-white/14 text-sm text-white/72 transition hover:bg-white/20 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              <Download size={17} />
-              {downloading ? "다운로드 중..." : "다운로드"}
-            </button>
-          </div>
-          </aside>
+    <section className="space-y-6" aria-label="이미지 아카이브">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div role="group" aria-label="이미지 분류" className="flex flex-wrap gap-1 rounded-xl bg-white/[0.035] p-1">
+          {folderFilters.map(({ value, label }) => <button key={value} type="button" aria-pressed={folderFilter === value} onClick={() => setFolderFilter(value)} className={`min-h-11 rounded-lg px-3 text-sm transition sm:px-4 ${folderFilter === value ? "bg-white/12 text-white" : "text-white/50 hover:bg-white/5 hover:text-white/80"}`}>{label}</button>)}
+        </div>
+        <div className="relative w-full sm:max-w-[320px]">
+          <Search size={17} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-white/40" />
+          <input type="search" aria-label="이미지 제목 또는 부제목 검색" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="제목, 부제목 검색" className="h-11 w-full rounded-xl border border-white/10 bg-white/[0.035] pl-10 pr-10 text-base text-white/85 outline-none placeholder:text-white/35 focus:border-white/40 sm:text-sm" />
+          {searchQuery && <button type="button" onClick={() => setSearchQuery("")} aria-label="검색어 지우기" className="absolute right-0 top-0 flex h-11 w-9 items-center justify-center text-white/60"><X size={16} /></button>}
+        </div>
+      </div>
+      <p aria-live="polite" className="text-xs text-white/45">{loading ? "이미지를 불러오는 중…" : `${visibleWallpapers.length}개의 이미지`}</p>
+      {loading ? (
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4" aria-hidden="true">{Array.from({ length: 8 }, (_, index) => <div key={index} className="aspect-video animate-pulse rounded-lg bg-white/5 motion-reduce:animate-none" />)}</div>
+      ) : error ? (
+        <div role="alert" className="rounded-xl border border-white/10 p-6 text-center"><p className="text-sm text-white/65">{error}</p><button type="button" onClick={() => setAttempt((value) => value + 1)} className="mt-3 min-h-11 rounded-lg bg-white/10 px-4 text-sm">다시 시도</button></div>
+      ) : visibleWallpapers.length === 0 ? (
+        <div className="rounded-xl border border-dashed border-white/15 px-5 py-12 text-center">
+          <ImageIcon size={24} className="mx-auto mb-3 text-white/30" aria-hidden="true" />
+          <p className="text-sm text-white/65">{wallpapers.length ? "조건에 맞는 이미지가 없습니다." : "등록된 이미지가 없습니다."}</p>
+          {wallpapers.length > 0 && <button type="button" onClick={() => { setFolderFilter("all"); setSearchQuery(""); }} className="mt-3 min-h-11 px-4 text-sm text-white/80 underline underline-offset-4">검색·필터 초기화</button>}
         </div>
       ) : (
-        <div className="rounded-lg border border-white/10 p-6">
-          <h2 className="mb-2 text-lg font-semibold">Thumbnails</h2>
-          <p className="subtext">
-            등록된 월페이퍼가 없습니다.
-          </p>
-        </div>
-      )}
-
-      <div className="space-y-5">
-        <div className="grid items-center gap-3 sm:grid-cols-[1fr_auto_1fr]">
-          <div className="hidden sm:block" />
-          <div
-            className="relative grid h-10 w-full max-w-[280px] grid-cols-3 rounded-full border border-white/10 bg-white/[0.055] p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] sm:w-[310px]"
-            role="tablist"
-            aria-label="Wallpaper source filter"
-          >
-            <span
-              aria-hidden="true"
-              className="absolute bottom-1 left-1 top-1 rounded-full bg-white/16 shadow-[0_8px_24px_rgba(0,0,0,0.22)] transition-transform duration-300 ease-out"
-              style={{
-                width: "calc((100% - 8px) / 3)",
-                transform: `translateX(${activeFilterIndex * 100}%)`,
-              }}
-            />
-
-            {folderFilterOptions.map((filter) => (
-              <button
-                key={filter}
-                type="button"
-                onClick={() => setFolderFilter(filter)}
-                role="tab"
-                aria-selected={folderFilter === filter}
-                className={[
-                  "relative z-10 rounded-xl px-3 text-sm capitalize transition",
-                  folderFilter === filter
-                    ? "text-white"
-                    : "text-white/45 hover:text-white/70",
-                ].join(" ")}
-              >
-                {filter}
-              </button>
-            ))}
-          </div>
-
-          <div className="relative w-full sm:ml-auto sm:w-[320px]">
-            <Search
-              size={15}
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-white/40"
-              aria-hidden="true"
-            />
-            <input
-              value={searchQuery}
-              onChange={(event) => setSearchQuery(event.target.value)}
-              placeholder="제목, 부제목 검색"
-              className="h-[38px] w-full rounded-xl bg-white/5 pl-10 pr-3 text-sm text-white/85 ring-1 ring-white/10 placeholder:text-white/35 focus:outline-none focus:ring-2 focus:ring-white/20"
-            />
-          </div>
-        </div>
-
-        {wallpapers.length > 0 && visibleWallpapers.length === 0 ? (
-          <div className="rounded-lg border border-white/10 bg-white/[0.025] px-4 py-5 text-center text-sm text-white/52">
-            검색 결과가 없습니다.
-          </div>
-        ) : null}
-
-        <HorizontalCarousel className="pb-1">
+        <div className="grid grid-cols-2 gap-x-3 gap-y-6 md:grid-cols-3 md:gap-x-5 xl:grid-cols-4">
           {visibleWallpapers.map((wallpaper) => {
             const path = getWallpaperPath(wallpaper);
-            if (!path) return null;
-
-            const active = path === selectedImagePath;
-
-            return (
-              <button
-                key={String(wallpaper.id ?? path)}
-                type="button"
-                onClick={() => {
-                  setSelectedPath(path);
-                  setAccepted(false);
-                  setErrorMessage(null);
-                }}
-                className={[
-                  "h-[74px] w-[132px] shrink-0 overflow-hidden rounded-md border bg-white/[0.025] p-0.5 transition",
-                  active
-                    ? "border-white/85"
-                    : "border-white/10 opacity-70 hover:border-white/30 hover:opacity-100",
-                ].join(" ")}
-                aria-label={`${getWallpaperTitle(wallpaper)} 선택`}
-              >
-                <img
-                  src={getWallpaperUrl(path)}
-                  alt=""
-                  draggable={false}
-                  className="h-full w-full rounded-[4px] object-cover"
-                />
-              </button>
-            );
+            const title = getWallpaperTitle(wallpaper);
+            return <button key={String(wallpaper.id ?? path)} type="button" aria-label={`${title} 상세 보기`} aria-haspopup="dialog" onClick={(event) => { openerRef.current = event.currentTarget; setSelected(wallpaper); }} className="group min-w-0 rounded-lg text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
+              <div className="relative aspect-video overflow-hidden rounded-lg bg-white/5 ring-1 ring-inset ring-white/10">
+                <img src={getWallpaperUrl(path)} alt="" loading="lazy" decoding="async" draggable={false} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transform-none" />
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent px-2 pb-2 pt-6 md:px-3 md:pb-3 md:pt-9">
+                  <p className="truncate text-[13px] font-medium leading-snug text-white md:text-sm" title={title}>{title}</p>
+                  {wallpaper.subtitle && <p className="mt-1 hidden truncate text-xs leading-snug text-white/75 md:block">{String(wallpaper.subtitle)}</p>}
+                </div>
+              </div>
+            </button>;
           })}
-        </HorizontalCarousel>
-      </div>
+        </div>
+      )}
+      {selected && <WallpaperDetail wallpapers={visibleWallpapers} initialWallpaper={selected} onClose={() => { setSelected(null); openerRef.current?.focus({ preventScroll: true }); }} />}
     </section>
   );
 }

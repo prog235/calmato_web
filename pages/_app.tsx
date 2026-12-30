@@ -20,7 +20,7 @@ export default function App({ Component, pageProps }: AppProps) {
     <ThemeProvider attribute="class"> 
       {!hideChrome && <Navbar />}
       {!hideChrome && (
-        <div className="fixed bottom-6 right-4 z-50">
+        <div className="fixed bottom-[max(16px,env(safe-area-inset-bottom))] right-4 z-50 sm:bottom-6">
           <Iconset />
         </div>
       )}

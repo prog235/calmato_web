@@ -82,12 +82,12 @@ export default function ProjectDetailPage({ album, errorMessage }: { album: Albu
       className="min-h-screen pb-24"
     >
       <div className="page-gutter mb-16">
-        <h1 className="text-3xl font-bold mb-6">{album.title}</h1>
+        <h1 className="break-words text-2xl font-medium mb-6 sm:text-3xl sm:font-semibold">{album.title}</h1>
 
         {/* 전체 영역: 유튜브 + 설명 + 트랙 */}
         <div className="flex flex-col items-start gap-8 lg:flex-row lg:items-stretch">
           {/* 왼쪽: 유튜브 + 설명 */}
-          <div className="flex flex-col gap-6 w-full max-w-[700px]">
+          <div className="flex min-w-0 flex-col gap-6 w-full lg:flex-1">
             {/* 유튜브 플레이어 */}
             <div className="relative aspect-[16/9] w-full overflow-hidden rounded-lg card-shadow">
               <ReactPlayer
@@ -106,7 +106,7 @@ export default function ProjectDetailPage({ album, errorMessage }: { album: Albu
           </div>
 
           {/* 오른쪽: 트랙 리스트 */}
-          <div className="relative w-full flex-1 lg:min-w-[500px]">
+          <div className="relative min-w-0 w-full flex-1">
             <div
               ref={trackListRef}
               onScroll={updateScrollThumb}
@@ -118,9 +118,9 @@ export default function ProjectDetailPage({ album, errorMessage }: { album: Albu
                   className="flex items-start justify-between gap-4 border-b border-[var(--foreground)]/10 pb-3"
                 >
                   {/* 왼쪽 번호 + 제목/영문 */}
-                  <div className="flex items-center gap-2">
-                    <span className="text-md text-gray-400 w-14 text-center">{index + 1}</span>
-                    <div>
+                  <div className="flex min-w-0 items-start gap-2">
+                    <span className="shrink-0 text-sm text-gray-400 w-7 sm:w-10 text-center">{index + 1}</span>
+                    <div className="min-w-0 [overflow-wrap:anywhere]">
                       <h3 className="text-base font-semibold">{track.title}</h3>
                       <p className="text-sm subtext">{track.subtitle}</p>
                     </div>

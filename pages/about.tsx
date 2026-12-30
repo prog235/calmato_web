@@ -1,11 +1,13 @@
+import styles from "@/styles/aboutPage.module.css";
 import Head from "next/head";
 import Image from "next/image";
 import Link from "next/link";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
-import { type MouseEvent, useEffect, useRef, useState } from "react";
+import { type MouseEvent, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { getImage } from "@/lib/getUrl";
-import WaterSurfaceWebGL from "@/components/about/WaterSurfaceWebGL";
+import WaterSurfaceWebGL, { type WaterSurfaceHandle } from "@/components/about/WaterSurfaceWebGL";
+import WaterEntrance from "@/components/about/WaterEntrance";
 
 const ABOUT_IMAGE_SRC = getImage("assets", "about_img.jpg");
 const LEE_ABOUT_BG_SRC = getImage("assets", "lee_about/bg.png");
@@ -69,7 +71,7 @@ function clampIndex(index: number) {
 
 function AboutIntroSlide() {
   return (
-    <section className="absolute inset-0 grid mt-4 gap-12 page-gutter py-12 lg:grid-cols-[minmax(0,0.92fr)_minmax(360px,0.8fr)]">
+    <section className="absolute inset-0">
       <div className="absolute inset-0">
         <Image
           src={ABOUT_IMAGE_SRC}
@@ -79,20 +81,21 @@ function AboutIntroSlide() {
           className="object-cover"
         />
       </div>
-      <div className="absolute inset-0" />
+      <div className="absolute inset-0 bg-black/15" />
 
+      <div className="absolute inset-0 overflow-y-auto overscroll-contain">
+      <div className="grid min-h-full gap-8 page-gutter pb-28 pt-6 sm:gap-10 sm:pt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-12 lg:pt-12">
       <motion.div
-        initial={{ opacity: 0, y: 24 }}
+        initial={false}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.9, ease: "easeOut" }}
         className="relative z-10 max-w-[560px]"
       >
-        <div className="mb-8 flex items-center gap-4 text-[13px] uppercase tracking-[0.45em] text-white/46">
+        <div className="mb-5 flex items-center gap-4 sm:mb-8 text-[13px] uppercase tracking-[0.45em] text-white/46">
           <span>About</span>
           <span className="normal-case tracking-[0.08em] text-white/40">Calmato</span>
         </div>
 
-        <h1 className="text-[46px] font-normal leading-[1.14] tracking-normal text-white sm:text-[58px] md:text-[68px]">
+        <h1 className="text-[clamp(34px,8vw,46px)] font-normal leading-[1.14] tracking-normal text-white sm:text-[54px] lg:text-[54px] xl:text-[68px]">
           May You End
           <br />
           Your Day
@@ -109,10 +112,9 @@ function AboutIntroSlide() {
       </motion.div>
 
       <motion.div
-        initial={{ opacity: 0, y: 24 }}
+        initial={false}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.9, ease: "easeOut", delay: 0.18 }}
-        className="relative z-10 max-w-[520px] justify-self-start lg:mt-44 lg:pl-36"
+        className="relative z-10 min-w-0 w-fit max-w-full justify-self-end break-keep text-left lg:mt-28 lg:pl-6 xl:mt-44 xl:pl-16"
       >
         <div className="text-[56px] leading-none text-white/58">“</div>
         <p className="mt-1 text-[14px] leading-7 text-white/82">
@@ -139,7 +141,77 @@ function AboutIntroSlide() {
           </p>
         </div>
       </motion.div>
+      </div>
+      </div>
     </section>
+  );
+}
+
+function KeywordRail({ children }: { children: ReactNode }) {
+  const railRef = useRef<HTMLDivElement>(null);
+  const pointer = useRef<{ id: number; x: number; scrollLeft: number } | null>(null);
+  const suppressClick = useRef(false);
+  const [dragging, setDragging] = useState(false);
+
+  useEffect(() => {
+    const rail = railRef.current;
+    if (!rail) return;
+    function onWheel(event: WheelEvent) {
+      if (!rail || window.innerWidth < 1024 || event.ctrlKey || event.metaKey || event.deltaX !== 0) return;
+      const max = rail.scrollWidth - rail.clientWidth;
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? rail.clientWidth : 1;
+      const next = Math.max(0, Math.min(max, rail.scrollLeft + event.deltaY * unit));
+      if (max <= 0 || Math.abs(next - rail.scrollLeft) < 0.5) return;
+      event.preventDefault();
+      rail.scrollLeft = next;
+    }
+    rail.addEventListener("wheel", onWheel, { passive: false });
+    return () => rail.removeEventListener("wheel", onWheel);
+  }, []);
+
+  return (
+    <div
+      ref={railRef}
+      className={styles.keywordRail}
+      data-keyword-rail
+      data-dragging={dragging}
+      aria-label="Calmato의 다섯 가지 키워드"
+      onPointerDown={(event) => {
+        suppressClick.current = false;
+        if (event.pointerType !== "mouse" || event.button !== 0 || window.innerWidth < 1024) return;
+        const rail = event.currentTarget;
+        if (rail.scrollWidth <= rail.clientWidth) return;
+        pointer.current = { id: event.pointerId, x: event.clientX, scrollLeft: rail.scrollLeft };
+      }}
+      onPointerMove={(event) => {
+        const start = pointer.current;
+        if (!start || start.id !== event.pointerId) return;
+        const dx = event.clientX - start.x;
+        if (!suppressClick.current && Math.abs(dx) <= 6) return;
+        event.preventDefault();
+        if (!suppressClick.current) {
+          suppressClick.current = true;
+          event.currentTarget.setPointerCapture(event.pointerId);
+          setDragging(true);
+        }
+        event.currentTarget.scrollLeft = start.scrollLeft - dx;
+      }}
+      onPointerUp={(event) => {
+        pointer.current = null;
+        setDragging(false);
+        if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+      }}
+      onPointerCancel={() => { pointer.current = null; setDragging(false); suppressClick.current = false; }}
+      onLostPointerCapture={() => { pointer.current = null; setDragging(false); }}
+      onKeyDown={() => { suppressClick.current = false; }}
+      onClickCapture={(event) => {
+        if (suppressClick.current) {
+          event.preventDefault();
+          event.stopPropagation();
+          suppressClick.current = false;
+        }
+      }}
+    >{children}</div>
   );
 }
 
@@ -221,17 +293,17 @@ function AboutPrinciplesSlide({
 
   function renderPrinciples() {
     return (
-      <div className="relative z-10 flex w-full flex-wrap items-center justify-center gap-x-16 gap-y-6 sm:gap-x-20">
+      <KeywordRail>
         {principles.map((item) => (
           <button
             key={item.title}
             type="button"
             onClick={(event) => selectPrinciple(item, event)}
-            className="min-w-[180px] cursor-pointer text-center transition-transform duration-200 ease-out hover:-translate-y-1 focus-visible:-translate-y-1 sm:min-w-[190px]"
+            className={styles.keywordButton}
           >
             <div
               className={[
-                "text-[20px] sm:text-[22px]",
+                styles.keywordTitle,
                 selectedPrinciple?.title === item.title
                   ? "text-white/30"
                   : "text-white",
@@ -244,14 +316,14 @@ function AboutPrinciplesSlide({
             </div>
           </button>
         ))}
-      </div>
+      </KeywordRail>
     );
   }
 
   return (
     <section
       ref={sectionRef}
-      className="absolute inset-0 flex flex-col items-center justify-center overflow-x-hidden overflow-y-auto text-center"
+      className="absolute inset-0 overflow-x-hidden overflow-y-auto text-center"
     >
       <div className="absolute inset-0" />
 
@@ -259,31 +331,32 @@ function AboutPrinciplesSlide({
         {phase !== "detail" && (
           <motion.div
             key="principle-overview"
-            initial={{ opacity: 0, y: 18 }}
+            initial={false}
             animate={{
               opacity: phase === "focus" ? 0 : 1,
               y: phase === "focus" ? -10 : 0,
             }}
             exit={{ opacity: 0, y: -14 }}
             transition={{ duration: 0.7, ease: "easeInOut" }}
-            className="absolute inset-0 z-10 flex flex-col items-center justify-center page-gutter"
+            className="relative z-10 flex min-h-full flex-col items-center justify-center page-gutter pb-24 pt-6 sm:pt-8"
           >
             <div>
-              <p className="text-[20px] leading-8 text-white/92 sm:text-[24px]">
+              <p className="max-w-3xl text-[18px] leading-7 text-white/92 sm:text-[22px] sm:leading-8 lg:text-[24px]">
                 Crafting space with sound, enhancing depth with scenes
               </p>
-              <p className="mt-4 text-[14px] text-white/42 sm:text-[16px]">
+              <p className="mt-3 break-keep text-[13px] leading-6 text-white/55 sm:mt-4 sm:text-[15px] lg:text-[16px]">
                 소리로 공간을 창조하고, 장면으로 깊이를 더하다
               </p>
             </div>
 
-            <div className="mt-20 w-full">
+            <div className="mt-8 w-full min-w-0 sm:mt-12 lg:mt-16">
               {renderPrinciples()}
             </div>
 
-            <p className="mt-28 text-[14px] subtext">
-              해당 페이지는 음향이 재생됩니다.
-            </p>
+            <div className="mt-8 text-[12px] leading-6 subtext sm:mt-12 sm:text-[13px] lg:mt-20 lg:text-[14px]">
+              <p className={styles.scrollHint}>좌우로 넘겨 키워드를 선택해 보세요.</p>
+              <p>해당 페이지는 음향이 재생됩니다.</p>
+            </div>
           </motion.div>
         )}
 
@@ -311,7 +384,7 @@ function AboutPrinciplesSlide({
                 transition={{ duration: 1.05, ease: [0.4, 0, 0.2, 1] }}
                 className="text-center"
               >
-                <div className="text-[20px] leading-none text-white sm:text-[22px]">
+                <div className="whitespace-nowrap text-[clamp(14px,2.5vw,22px)] leading-none text-white">
                   {selectedPrinciple.title}
                 </div>
                 <div className="mt-1 text-[12px] text-white/30">
@@ -336,13 +409,13 @@ function AboutPrinciplesSlide({
                 ref={videoRef}
                 key={selectedPrinciple.title}
                 src={getVideoUrl(selectedPrinciple)}
-                className="aspect-[21/12] w-full rounded-md object-cover max-h-[50vh]"
+                className="aspect-[21/12] max-h-[45svh] w-full rounded-md object-contain sm:max-h-[50svh]"
                 autoPlay
                 muted={false}
                 playsInline
               />
 
-              <div className="mt-8 max-w-[620px] text-center">
+              <div className="mt-5 max-w-[620px] text-center sm:mt-8">
                 <h2 className="text-[22px] font-semibold text-white">
                   {selectedPrinciple.title}
                 </h2>
@@ -362,7 +435,7 @@ function AboutPrinciplesSlide({
               </div>
             </div>
 
-            <div className="mt-12 flex w-full shrink-0 items-center justify-center">
+            <div className="mt-8 w-full min-w-0 shrink-0 pb-6 sm:mt-12">
               {renderPrinciples()}
             </div>
           </motion.div>
@@ -372,7 +445,8 @@ function AboutPrinciplesSlide({
   );
 }
 
-function AboutLeeSlide() {
+function AboutLeeSlide({ entered, onEntered }: { entered: boolean; onEntered: () => void }) {
+  const waterRef = useRef<WaterSurfaceHandle>(null);
   return (
     <section className="absolute inset-0">
       <Image
@@ -382,15 +456,21 @@ function AboutLeeSlide() {
         priority
         className="object-cover"
       />
-      <WaterSurfaceWebGL backgroundSrc={LEE_ABOUT_BG_SRC} />
+      <WaterSurfaceWebGL ref={waterRef} backgroundSrc={LEE_ABOUT_BG_SRC} interactive={entered} />
+      {!entered && <WaterEntrance onImpact={(x, y) => waterRef.current?.drop(x, y) ?? null} onComplete={onEntered} />}
     </section>
   );
 }
 
 export default function About() {
+  const reducedMotion = useReducedMotion();
   const [index, setIndex] = useState(1);
+  const mainRef = useRef<HTMLElement>(null);
+  const [introBounds, setIntroBounds] = useState<{ top: number; height: number } | null>(null);
+  const [leeEntered, setLeeEntered] = useState(false);
   const [direction, setDirection] = useState(1);
   const [allowDrag, setAllowDrag] = useState(false);
+  const principleSwipeStart = useRef<{ x: number; y: number } | null>(null);
   const [isPrincipleDetailOpen, setIsPrincipleDetailOpen] = useState(false);
 
   function goTo(nextIndex: number) {
@@ -410,6 +490,7 @@ export default function About() {
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
+      if (event.target instanceof HTMLElement && event.target.closest("input, textarea, select, video, [contenteditable=true], [data-keyword-rail]")) return;
       if (event.key === "ArrowRight") goNext();
       if (event.key === "ArrowLeft") goPrev();
     }
@@ -430,17 +511,44 @@ export default function About() {
     return () => media.removeEventListener("change", syncAllowDrag);
   }, []);
 
+  useLayoutEffect(() => {
+    if (index !== 1 || !mainRef.current) return;
+    const main = mainRef.current;
+    const measure = () => {
+      const rect = main.getBoundingClientRect();
+      setIntroBounds((previous) => previous?.top === rect.top && previous.height === rect.height
+        ? previous : { top: rect.top, height: rect.height });
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(main);
+    window.addEventListener("resize", measure);
+    window.addEventListener("scroll", measure, { passive: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+      window.removeEventListener("scroll", measure);
+    };
+  }, [index]);
+
   const slides = [
     <AboutPrinciplesSlide
       key="principles"
       onDetailChange={setIsPrincipleDetailOpen}
     />,
     <AboutIntroSlide key="intro" />,
-    <AboutLeeSlide key="lee-about" />,
+    <AboutLeeSlide key="lee-about" entered={leeEntered} onEntered={() => setLeeEntered(true)} />,
   ];
   const exhibitionMode = index !== 1;
   const isFullBleedSlide = index === 2;
   const showSlideDots = !(index === 0 && isPrincipleDetailOpen);
+
+  useEffect(() => {
+    if (!exhibitionMode) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = previousOverflow; };
+  }, [exhibitionMode]);
 
   return (
     <>
@@ -449,18 +557,19 @@ export default function About() {
       </Head>
 
       <main
+        ref={mainRef}
         className={[
           "overflow-hidden text-white",
           exhibitionMode
-            ? "fixed inset-0 z-[60] min-h-screen bg-[#0a0a0a]"
-            : "relative min-h-[calc(100vh-144px)]",
+            ? "fixed inset-0 z-[60] h-dvh bg-[#0a0a0a]"
+            : "relative h-[calc(100svh-120px)] min-h-[420px] md:h-[calc(100svh-144px)]",
         ].join(" ")}
       >
         {exhibitionMode && (
-          <div className="absolute left-0 right-0 top-0 z-30 flex items-center justify-between page-gutter py-8">
+          <div className="absolute left-0 right-0 top-0 z-30 flex items-center justify-between page-gutter py-4 sm:py-6 lg:py-8">
             <Link
               href="/"
-              className="relative h-[80px] w-[160px] transition hover:opacity-80"
+              className="relative h-[64px] w-[128px] transition sm:h-[64px] sm:w-[144px] lg:h-[80px] lg:w-[160px] hover:opacity-80"
               aria-label="Calmato Home"
             >
               <Image
@@ -487,19 +596,47 @@ export default function About() {
           className={[
             "absolute inset-x-0 bottom-0 overflow-x-hidden",
             exhibitionMode && !isFullBleedSlide
-              ? "top-36 overflow-y-auto"
+              ? "top-24 overflow-y-auto sm:top-28 lg:top-36"
               : "top-0 overflow-hidden",
           ].join(" ")}
         >
-          <AnimatePresence custom={direction}>
+          <AnimatePresence initial={false} custom={direction}>
             <motion.div
               key={index}
               custom={direction}
-              initial={{ x: direction * 80, opacity: 0 }}
-              animate={{ x: 0, opacity: 1 }}
-              exit={{ x: direction * -80, opacity: 0 }}
-              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-              drag={allowDrag ? "x" : false}
+              style={index === 1 && introBounds ? { top: introBounds.top, height: introBounds.height, bottom: "auto" } : undefined}
+              variants={{
+                enter: (slideDirection: number) => ({ x: reducedMotion ? 0 : `${slideDirection * 100}%`, opacity: reducedMotion ? 1 : 0 }),
+                center: { x: 0, opacity: 1 },
+                exit: (slideDirection: number) => ({ x: reducedMotion ? 0 : `${slideDirection * -100}%`, opacity: reducedMotion ? 1 : 0 }),
+              }}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              transition={{
+                x: { duration: reducedMotion ? 0 : 0.62, ease: [0.4, 0, 0.2, 1] },
+                opacity: { duration: reducedMotion ? 0 : 0.55, ease: "easeInOut" },
+              }}
+              onTouchStart={(event) => {
+                principleSwipeStart.current = null;
+                if (!allowDrag || index !== 0 || event.touches.length !== 1) return;
+                if (event.target instanceof HTMLElement && event.target.closest("[data-keyword-rail], video, button, a")) return;
+                const touch = event.touches[0];
+                principleSwipeStart.current = { x: touch.clientX, y: touch.clientY };
+              }}
+              onTouchCancel={() => { principleSwipeStart.current = null; }}
+              onTouchEnd={(event) => {
+                const start = principleSwipeStart.current;
+                principleSwipeStart.current = null;
+                if (!start || event.touches.length || !event.changedTouches[0]) return;
+                const touch = event.changedTouches[0];
+                const dx = touch.clientX - start.x;
+                const dy = touch.clientY - start.y;
+                if (Math.abs(dx) <= 80 || Math.abs(dx) <= Math.abs(dy) * 1.5) return;
+                if (dx < 0) goNext();
+                else goPrev();
+              }}
+              drag={allowDrag && index !== 0 ? "x" : false}
               dragConstraints={{ left: 0, right: 0 }}
               dragElastic={0.08}
               dragMomentum={false}
@@ -508,8 +645,10 @@ export default function About() {
                 if (info.offset.x > 80) goPrev();
               }}
               className={[
-                "absolute inset-0 touch-pan-y",
-                allowDrag ? "cursor-grab active:cursor-grabbing" : "",
+                "fixed inset-x-0 bottom-0",
+                index === 1 ? "top-[120px] md:top-[144px]" : index === 0 ? "top-24 sm:top-28 lg:top-36" : "top-0",
+                index === 0 ? "touch-auto" : "touch-pan-y",
+                allowDrag && index !== 0 ? "cursor-grab active:cursor-grabbing" : "",
               ].join(" ")}
             >
               {slides[index]}
@@ -523,7 +662,7 @@ export default function About() {
           className={[
             "group absolute left-0 z-20 hidden w-28 items-center justify-start pl-5 lg:flex",
             exhibitionMode && !isFullBleedSlide
-              ? "bottom-0 top-36"
+              ? "bottom-0 top-24 sm:top-28 lg:top-36"
               : "bottom-0 top-0",
           ].join(" ")}
           aria-label="이전 About 슬라이드"
@@ -538,7 +677,7 @@ export default function About() {
           className={[
             "group absolute right-0 z-20 hidden w-28 items-center justify-end pr-5 lg:flex",
             exhibitionMode && !isFullBleedSlide
-              ? "bottom-0 top-36"
+              ? "bottom-0 top-24 sm:top-28 lg:top-36"
               : "bottom-0 top-0",
           ].join(" ")}
           aria-label="다음 About 슬라이드"
@@ -550,7 +689,7 @@ export default function About() {
 
         {showSlideDots && (
           <nav
-            className="absolute bottom-8 left-1/2 z-40 flex -translate-x-1/2 items-center gap-1"
+            className="absolute bottom-[max(16px,env(safe-area-inset-bottom))] left-1/2 z-40 sm:bottom-6 lg:bottom-8 flex -translate-x-1/2 items-center gap-1"
             aria-label="About 슬라이드 탐색"
           >
             {Array.from({ length: SLIDE_COUNT }).map((_, dotIndex) => (
@@ -558,7 +697,7 @@ export default function About() {
                 key={dotIndex}
                 type="button"
                 onClick={() => goTo(dotIndex)}
-                className="group flex h-6 min-w-6 touch-manipulation items-center justify-center px-2"
+                className="group flex h-11 min-w-11 touch-manipulation items-center justify-center px-2"
                 aria-label={`About ${dotIndex + 1}번째 슬라이드로 이동`}
                 aria-current={dotIndex === index}
               >

@@ -1,4 +1,4 @@
-import { type RefObject, useEffect } from "react";
+import { type RefObject, useCallback, useEffect, useRef } from "react";
 
 type CleanRipple = {
   x: number;
@@ -10,6 +10,9 @@ type CleanRipple = {
   speed: number;
   isTrail: boolean;
 };
+
+export const WATER_RIPPLE_SPEED = 0.22;
+export type WaterRippleProgress = { getRadius: () => number };
 
 const MAX_RENDER_RIPPLES = 32;
 const MAX_CLICK_RIPPLES = 8;
@@ -206,6 +209,8 @@ export function useWaterRipples(
   canvasRef: RefObject<HTMLCanvasElement | null>,
   backgroundSrc: string
 ) {
+  const dropRef = useRef<((clientX: number, clientY: number) => WaterRippleProgress | null) | null>(null);
+
   useEffect(() => {
     const canvasElement = canvasRef.current;
     if (!canvasElement) return;
@@ -395,20 +400,22 @@ export function useWaterRipples(
       };
     }
 
-    function addRipple(point: { x: number; y: number }, isTrail: boolean, strength: number) {
+    function addRipple(point: { x: number; y: number }, isTrail: boolean, strength: number, life?: number) {
       const count = cleanRipples.filter((ripple) => ripple.isTrail === isTrail).length;
       const capacity = isTrail ? MAX_RENDER_RIPPLES - MAX_CLICK_RIPPLES : MAX_CLICK_RIPPLES;
       // Keep existing waves alive; rapid input must not erase a visible crest.
       if (count >= capacity) return;
-      cleanRipples.push({
+      const ripple: CleanRipple = {
         ...point,
         radius: 0,
         strength: strength * (isMobile ? 0.75 : 1),
         age: 0,
-        life: isTrail ? 1.8 : 4.8,
-        speed: isTrail ? 0.18 : 0.22,
+        life: life ?? (isTrail ? 1.8 : 4.8),
+        speed: isTrail ? 0.18 : WATER_RIPPLE_SPEED,
         isTrail,
-      });
+      };
+      cleanRipples.push(ripple);
+      return ripple;
     }
 
     function onPointerDown(event: PointerEvent) {
@@ -502,6 +509,14 @@ export function useWaterRipples(
       return;
     }
 
+    dropRef.current = (clientX, clientY) => {
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return null;
+      const life = Math.max(4.8, (Math.hypot(rect.width / 2, rect.height / 2) + 160) / (WATER_RIPPLE_SPEED * rect.height) + 1);
+      const ripple = addRipple({ x: (clientX - rect.left) / rect.width, y: 1 - (clientY - rect.top) / rect.height }, false, 1.1, life);
+      return ripple ? { getRadius: () => ripple.radius * canvas.clientHeight } : null;
+    };
+
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(canvas);
     canvas.addEventListener("pointerdown", onPointerDown);
@@ -513,6 +528,7 @@ export function useWaterRipples(
     document.addEventListener("visibilitychange", onVisibilityChange);
 
     return () => {
+      dropRef.current = null;
       resizeObserver.disconnect();
       canvas.removeEventListener("pointerdown", onPointerDown);
       canvas.removeEventListener("pointermove", onPointerMove);
@@ -523,4 +539,8 @@ export function useWaterRipples(
       dispose();
     };
   }, [backgroundSrc, canvasRef]);
+
+  return useCallback((clientX: number, clientY: number) => {
+    return dropRef.current?.(clientX, clientY) ?? null;
+  }, []);
 }

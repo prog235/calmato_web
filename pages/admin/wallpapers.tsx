@@ -1,3 +1,4 @@
+import responsive from "@/styles/responsive.module.css";
 import type { GetServerSideProps } from "next";
 import Head from "next/head";
 import Link from "next/link";
@@ -298,7 +299,7 @@ export default function AdminWallpapersPage({ admin }: AdminWallpapersPageProps)
         <title>Wallpaper Admin | Calmato</title>
       </Head>
 
-      <main className="min-h-screen bg-[#0a0a0a] page-gutter pb-20 pt-28 text-white">
+      <main className={`min-h-screen bg-[#0a0a0a] page-gutter pb-20 pt-28 text-white ${responsive.adminPage}`}>
         <div className="flex w-full flex-col gap-8">
           <header className="border-b border-white/10 pb-7">
             <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs font-medium text-white/55">

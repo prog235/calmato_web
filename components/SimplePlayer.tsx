@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import styles from "@/styles/archiveTracks.module.css";
 import type { CSSProperties } from "react";
 import { useEffect, useId, useRef, useState } from "react";
@@ -22,6 +23,7 @@ interface Props {
   detailsId?: string;
   onPlaybackChange?: (state: { playing: boolean; progress: number }) => void;
   className?: string;
+  mobilePlayTarget?: HTMLElement | null;
 }
 
 export default function SimplePlayer({
@@ -31,6 +33,7 @@ export default function SimplePlayer({
   detailsId,
   onPlaybackChange,
   className = "",
+  mobilePlayTarget,
 }: Props) {
   const audioRef = useRef<HTMLAudioElement>(null);
   const volumeRef = useRef<HTMLDivElement>(null);
@@ -104,7 +107,7 @@ export default function SimplePlayer({
         type="button"
         onClick={togglePlay}
         aria-label={isPlaying ? "일시정지" : "재생"}
-        className={styles.playButton}
+        className={`${styles.playButton} ${mobilePlayTarget ? styles.desktopPlayButton : ""}`}
         data-playing={isPlaying}
       >
         <span className={styles.playDisc}>
@@ -112,9 +115,24 @@ export default function SimplePlayer({
         </span>
       </button>
 
+      {mobilePlayTarget && createPortal(
+        <button
+          type="button"
+          onClick={togglePlay}
+          aria-label={`${track.title} ${isPlaying ? "일시정지" : "재생"}`}
+          className={styles.mobileCoverPlay}
+          data-playing={isPlaying}
+        >
+          <span className={styles.playDisc}>
+            {isPlaying ? <Pause size={15} strokeWidth={1.8} /> : <Play size={15} strokeWidth={1.8} className={styles.playIcon} />}
+          </span>
+        </button>,
+        mobilePlayTarget
+      )}
+
       <div
         ref={volumeRef}
-        className={styles.volumeControl}
+        className={`${styles.volumeControl} ${mobilePlayTarget ? styles.desktopVolumeControl : ""}`}
         onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget)) setVolumeOpen(false);
         }}

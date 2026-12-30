@@ -161,7 +161,7 @@ export default function WritePage() {
     editorProps: {
       attributes: {
         class:
-          "h-[300px] overflow-y-auto border-b border-white/12 bg-transparent px-1 py-4 text-sm leading-relaxed text-white/90 focus:outline-none focus:border-white/30 sm:h-[360px]",
+          "h-[300px] overflow-y-auto border-b border-white/12 bg-transparent px-1 py-4 text-base leading-relaxed text-white/90 focus:outline-none focus:border-white/30 sm:h-[360px]",
       },
     },
     onSelectionUpdate: () => setEditorStateVersion((v) => v + 1),
@@ -171,7 +171,7 @@ export default function WritePage() {
 
   const toolbarButtonClass = (active: boolean, extra = "") =>
     [
-      "inline-flex h-9 w-9 items-center justify-center border-b text-sm transition",
+      "inline-flex h-11 w-11 items-center lg:h-9 lg:w-9 justify-center border-b text-sm transition",
       active
         ? "border-white text-white"
         : "border-transparent text-white/55 hover:border-white/25 hover:text-white",
@@ -833,7 +833,7 @@ export default function WritePage() {
 
         {/* 전체 상하 어둡게 */}
         <div className="pointer-events-none absolute inset-0 hidden bg-gradient-to-t from-[#0a0a0a]/30 via-transparent to-[#0a0a0a]/30 lg:block" />
-        <div className="relative z-10 grid min-h-screen gap-8 page-gutter pt-4 pb-10 sm:pt-8 sm:pb-16 lg:grid-cols-[420px_minmax(0,1fr)] xl:grid-cols-[520px_minmax(0,1fr)]">
+        <div className="relative z-10 grid min-h-screen gap-8 page-gutter pt-4 pb-28 sm:pt-8 sm:pb-28 lg:grid-cols-[420px_minmax(0,1fr)] xl:grid-cols-[520px_minmax(0,1fr)]">
           <aside className="hidden min-h-[calc(100vh-10rem)] lg:flex lg:flex-col lg:justify-between lg:p-4 text-white/75">
               <div className="pt-0">
                 <p className="max-w-[260px] text-lg leading-8 text-white/68">
@@ -864,7 +864,7 @@ export default function WritePage() {
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="제목을 입력해 주세요"
-                className="h-12 w-full border-b border-white/12 bg-transparent px-1 text-sm text-white/90 placeholder:text-white/35 focus:border-white/30 focus:outline-none"
+                className="h-12 w-full border-b border-white/12 bg-transparent px-1 text-base text-white/90 placeholder:text-white/35 focus:border-white/30 focus:outline-none"
               />
             </div>
 
@@ -918,7 +918,7 @@ export default function WritePage() {
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="inline-flex h-9 items-center gap-1.5 border-b border-transparent px-1 text-xs text-white/55 transition hover:border-white/25 hover:text-white/80"
+                  className="inline-flex h-11 items-center gap-1.5 lg:h-9 border-b border-transparent px-1 text-xs text-white/55 transition hover:border-white/25 hover:text-white/80"
                   title="사진 첨부"
                 >
                   <span>사진</span>

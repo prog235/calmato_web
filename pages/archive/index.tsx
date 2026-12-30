@@ -78,7 +78,7 @@ export default function Project() {
           <div className={heroStyles.heroOverlay} />
           <div className={heroStyles.heroContent}>
             <h1>Archive</h1>
-            <div className="mx-auto mb-4 h-px w-64 bg-gradient-to-r from-transparent via-white/80 to-transparent" />
+            <div className="mx-auto mb-2 h-px w-40 sm:mb-4 sm:w-64 bg-gradient-to-r from-transparent via-white/80 to-transparent" />
             <p>여러분과 함께 만들어간 음악들입니다</p>
             <p>영상에 담긴 마음도 함께 확인해보세요</p>
           </div>

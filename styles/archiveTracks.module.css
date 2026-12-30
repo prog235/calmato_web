@@ -4,12 +4,13 @@
 .categoryButton { border-radius: 8px 0 0 8px; }
 .categoryButton:focus-visible, .player button:focus-visible { outline: 2px solid white; outline-offset: 3px; }
 .categoryToggle { display: none; }
-.content { flex: 1; }
+.content { flex: 1; min-width: 0; width: 100%; }
 .trackRow { --cover-size: 64px; --cover-gap: 16px; }
 .trackRow:focus-within { z-index: 40; }
 .trackHeader { display: flex; align-items: center; gap: 16px; }
-.coverSpacer { height: var(--cover-size); flex-shrink: 0; overflow: hidden; border-radius: 6px; }
+.coverSpacer { position: relative; height: var(--cover-size); flex-shrink: 0; overflow: hidden; border-radius: 6px; }
 .cover { display: block; width: var(--cover-size); height: var(--cover-size); max-width: none; aspect-ratio: 1; object-fit: cover; pointer-events: none; border-radius: 6px; }
+.mobileCoverPlay { display: none; }
 /* Quiet secondary controls frame a single, softly lit play button. */
 .playerPill { flex-shrink: 0; }
 .player { position: relative; display: flex; align-items: center; gap: 4px; }
@@ -91,16 +92,21 @@
   .optionsOpen { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .trackRow { --cover-size: 48px; --cover-gap: 8px; }
   .trackHeader { gap: 8px; }
+  /* Keep the cover and its playback control available while details are open. */
+  .coverSpacer { width: var(--cover-size) !important; margin-right: var(--cover-gap) !important; background: rgb(255 255 255 / 6%); }
+  .cover { opacity: 1 !important; transform: none !important; }
+  .desktopPlayButton, .desktopVolumeControl { display: none !important; }
+  .mobileCoverPlay {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    width: 100%; height: 100%; padding: 0; border: 0; border-radius: 6px;
+    background: rgb(0 0 0 / 28%); cursor: pointer;
+  }
+  .mobileCoverPlay:focus-visible { outline: 2px solid white; outline-offset: -2px; }
+  .mobileCoverPlay .playDisc { background: rgb(0 0 0 / 45%); color: white; }
   .player { gap: 0; }
   .player button { width: 32px; height: 44px; }
   .playButton { margin-inline-end: 10px; }
   .playDisc { width: 30px; height: 30px; }
-}
-@media (max-width: 379px) {
-  .trackHeader { flex-wrap: wrap; }
-  .trackHeader > :first-child { flex-basis: 100%; }
-  .playerPill { margin-left: auto; }
-  .player button { width: 40px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .chevron, .detailsChevron, .playDisc, .player button, .playbackProgress, .playbackProgress span { transition: none; }

@@ -157,7 +157,7 @@ export default function BoardPage(props: BoardPageProps) {
               <div className={heroStyles.heroOverlay} />
               <div className={heroStyles.heroContent}>
                 <h1>Community</h1>
-                <div className="mx-auto mb-4 h-px w-64 bg-gradient-to-r from-transparent via-white/80 to-transparent" />
+                <div className="mx-auto mb-2 h-px w-40 sm:mb-4 sm:w-64 bg-gradient-to-r from-transparent via-white/80 to-transparent" />
                 <p>여러분이 간직했던 마음을 나누는 공간입니다</p>
                 <p>천천히 이야기를 남겨 주세요</p>
               </div>
@@ -173,7 +173,7 @@ export default function BoardPage(props: BoardPageProps) {
               <Link
                 href="/community/board/write"
                 onClick={handleWriteClick}
-                className="inline-flex h-[38px] w-[148px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-white/5 px-4 text-sm text-white/80 ring-1 ring-white/10 transition hover:bg-white/10"
+                className="inline-flex h-11 lg:h-[38px] w-[148px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-white/5 px-4 text-sm text-white/80 ring-1 ring-white/10 transition hover:bg-white/10"
               >
                 <PencilLine size={15} aria-hidden="true" />
                 게시물 작성하기
@@ -189,7 +189,7 @@ export default function BoardPage(props: BoardPageProps) {
                 <select
                   value={props.sort}
                   onChange={(e) => changeSort(e.target.value as BoardSort)}
-                  className="h-[38px] w-full appearance-none rounded-xl bg-white/5 px-3 pr-8 text-sm text-white/80 ring-1 ring-white/10 transition hover:bg-white/[0.065] focus:outline-none focus:ring-2 focus:ring-white/20"
+                  className="h-11 lg:h-[38px] w-full appearance-none rounded-xl bg-white/5 px-3 pr-8 text-base lg:text-sm text-white/80 ring-1 ring-white/10 transition hover:bg-white/[0.065] focus:outline-none focus:ring-2 focus:ring-white/20"
                 >
                   <option value="latest">최신 순</option>
                   <option value="likes">좋아요 순</option>
@@ -209,7 +209,7 @@ export default function BoardPage(props: BoardPageProps) {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="듣고 싶은 이야기를 찾아보세요."
-                  className="h-[38px] w-full rounded-xl bg-white/5 pl-10 pr-3 text-sm text-white/85 ring-1 ring-white/10 placeholder:text-white/35 focus:outline-none focus:ring-2 focus:ring-white/20"
+                  className="h-11 lg:h-[38px] w-full rounded-xl bg-white/5 pl-10 pr-3 text-base lg:text-sm text-white/85 ring-1 ring-white/10 placeholder:text-white/35 focus:outline-none focus:ring-2 focus:ring-white/20"
                 />
               </div>
             </form>

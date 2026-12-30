@@ -54,12 +54,33 @@
   color: rgba(255, 255, 255, 0.9);
 }
 
-@media (max-width: 720px) {
+@media (min-width: 640px) and (max-width: 1023px) {
   .heroImageWrap {
     height: 170px;
   }
+}
+
+@media (max-width: 639px) {
+  .heroImageWrap {
+    height: 128px;
+  }
+
+  .heroContent {
+    padding-inline: 12px;
+    transform: none;
+  }
 
   .heroContent h1 {
-    font-size: 26px;
+    margin-bottom: 6px;
+    font-size: 22px;
+  }
+
+  .heroContent p {
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .tabsSection {
+    margin-top: 16px;
   }
 }

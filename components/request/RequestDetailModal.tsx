@@ -59,13 +59,13 @@ export default function RequestDetailModal({
 
   return (
     <div
-      className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/72 px-4 py-8 backdrop-blur-sm"
+      className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/72 p-3 sm:px-6 sm:py-6 backdrop-blur-sm"
       onClick={onClose}
       aria-modal="true"
       role="dialog"
     >
       <div
-        className="relative w-full max-w-xl overflow-hidden rounded-2xl border border-white/14 bg-[#111214]/95 p-6 shadow-[0_24px_72px_rgba(0,0,0,0.65)] sm:p-7"
+        className="relative max-h-[calc(100dvh-1.5rem)] w-full max-w-xl overflow-y-auto overscroll-contain rounded-2xl sm:max-h-[calc(100dvh-3rem)] border border-white/14 bg-[#111214]/95 p-5 sm:p-6 shadow-[0_24px_72px_rgba(0,0,0,0.65)] sm:p-7"
         onClick={(e) => e.stopPropagation()}
       >
         <div
@@ -80,24 +80,24 @@ export default function RequestDetailModal({
         <button
           type="button"
           onClick={onClose}
-          className="absolute right-5 top-5 z-10 flex h-10 w-10 items-center justify-center rounded-full text-white/58 transition hover:bg-white/8 hover:text-white"
+          className="absolute right-3 top-3 z-10 flex h-11 w-11 sm:right-5 sm:top-5 lg:h-10 lg:w-10 items-center justify-center rounded-full text-white/58 transition hover:bg-white/8 hover:text-white"
           aria-label="닫기"
         >
           <X size={22} strokeWidth={1.7} />
         </button>
 
-        <div className="relative mb-7">
+        <div className="relative mb-5 pr-8 sm:mb-7">
           <p className="text-xs uppercase tracking-[0.34em] text-[#d2a65d]">
             SONG REQUEST
           </p>
-          <h2 className="mt-4 text-3xl font-bold tracking-tight text-white">
+          <h2 className="mt-4 break-words text-2xl font-medium tracking-tight sm:text-3xl lg:font-bold text-white">
             {request.title}
           </h2>
-          <div className="mt-3 flex items-center justify-between gap-5">
-            <p className="min-w-0 truncate text-base leading-relaxed text-white/58">
+          <div className="mt-3 flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+            <p className="min-w-0 break-words text-base leading-relaxed text-white/58">
               {request.subtitle}
             </p>
-            <span className="inline-flex shrink-0 items-center gap-2 text-sm text-white/62">
+            <span className="inline-flex min-w-0 max-w-full items-center gap-2 break-all text-sm text-white/62">
               <FaUser size={11} className="text-white/38" aria-hidden="true" />
               <span>{request.nickname}</span>
             </span>
@@ -121,7 +121,7 @@ export default function RequestDetailModal({
                   type="button"
                   onClick={() => onEdit?.(request)}
                   disabled={actionBusy}
-                  className="inline-flex items-center gap-1.5 text-sm font-medium text-white/58 transition hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+                  className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-white/58 transition hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <Pencil size={14} strokeWidth={1.8} />
                   수정
@@ -130,7 +130,7 @@ export default function RequestDetailModal({
                   type="button"
                   onClick={() => void onDelete?.(request)}
                   disabled={actionBusy}
-                  className="inline-flex items-center gap-1.5 text-sm font-medium text-white/58 transition hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+                  className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-white/58 transition hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <Trash2 size={14} strokeWidth={1.8} />
                   삭제
@@ -143,7 +143,7 @@ export default function RequestDetailModal({
                 type="button"
                 onClick={() => void onToggleLike(request.id)}
                 disabled={busy}
-                className="inline-flex shrink-0 items-center gap-2 text-base font-semibold text-white/86 transition hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex min-h-11 shrink-0 items-center gap-2 text-base font-semibold text-white/86 transition hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
                 aria-label={liked ? "좋아요 취소" : "좋아요"}
               >
                 <Heart
@@ -157,7 +157,7 @@ export default function RequestDetailModal({
                 {request.like_count.toLocaleString()}
               </button>
             ) : (
-              <span className="inline-flex shrink-0 items-center gap-2 text-base font-semibold text-white/70">
+              <span className="inline-flex min-h-11 shrink-0 items-center gap-2 text-base font-semibold text-white/70">
                 <Heart size={20} className="text-red-400" />
                 {request.like_count.toLocaleString()}
               </span>

@@ -20,7 +20,7 @@ export default function ArchiveTabs({ value, onChange }: Props) {
               type="button"
               onClick={() => onChange(t)}
               className={[
-                "relative pb-3 capitalize transition",
+                "relative min-h-11 pb-3 capitalize transition",
                 active
                   ? "font-bold text-white"
                   : "subtext hover:opacity-70",

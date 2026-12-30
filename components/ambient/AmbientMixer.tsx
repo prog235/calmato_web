@@ -151,11 +151,13 @@ function ChannelCard({
 export default function AmbientMixer() {
   const [open, setOpen] = useState(false);
   const [panelWidth, setPanelWidth] = useState(MIXER_MAX_WIDTH);
+  const [panelHeight, setPanelHeight] = useState(344);
   const mixer = useAmbientMixer();
 
   useEffect(() => {
     const updatePanelWidth = () => {
-      setPanelWidth(Math.min(MIXER_MAX_WIDTH, window.innerWidth - 48));
+      setPanelWidth(Math.min(MIXER_MAX_WIDTH, window.innerWidth - (window.innerWidth < 640 ? 32 : 48)));
+      setPanelHeight(Math.min(344, window.innerHeight - 48));
     };
 
     updatePanelWidth();
@@ -204,7 +206,7 @@ export default function AmbientMixer() {
         initial={false}
         animate={{
           width: open ? panelWidth : 32,
-          height: open ? 344 : 32,
+          height: open ? panelHeight : 32,
           paddingRight: open ? 18 : 0,
           paddingBottom : open ? 20 : 0,
           paddingTop: open ? 20 : 0,
@@ -270,6 +272,7 @@ export default function AmbientMixer() {
           ) : (
             <motion.div
               key="ambient-panel"
+              className="h-full overflow-y-auto overscroll-contain"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -282,7 +285,7 @@ export default function AmbientMixer() {
               <button
                 type="button"
                 onClick={closePanel}
-                className="absolute right-5 top-4 flex h-7 w-7 items-center justify-center text-white/68 transition hover:text-white"
+                className="absolute right-3 top-1 flex h-11 w-11 items-center justify-center text-white/68 transition hover:text-white"
                 aria-label="Ambient Mixer 닫기"
               >
                 <X size={18} />

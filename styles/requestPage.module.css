@@ -539,11 +539,54 @@
 
   .requestTable th,
   .requestTable td {
-    padding: 14px 8px;
+    padding: 12px 6px;
     font-size: 12px;
   }
 
-  .titleCell {
-    width: auto;
+  .requestTable { table-layout: fixed; }
+  .requestTable th { font-size: 11px; white-space: nowrap; }
+  .requestTable th:nth-child(1), .titleCell { width: 38%; }
+  .requestTable th:nth-child(2) { width: 16%; }
+  .requestTable th:nth-child(3) { width: 24%; }
+  .requestTable th:nth-child(4) { width: 12%; }
+  .requestTable th:nth-child(5), .actionCell { width: 10%; }
+  .requestTable td:nth-child(2) { overflow: hidden; text-overflow: ellipsis; }
+  .requestTable td:last-child, .requestTable th:last-child { padding-inline: 3px; }
+  .requestTable .requestActions { flex-direction: column; gap: 4px; }
+  .requestTable .likeButton { gap: 3px; }
+  .requestTable .likeButton svg { flex-shrink: 0; }
+
+  .titleLinkButton {
+    min-width: 0;
   }
+}
+
+@media (max-width: 1023px) {
+  .searchInput, .sortSelect { height: 44px; font-size: 16px; }
+  .writeButton { min-height: 44px; }
+  .pageLink { width: 44px; height: 44px; }
+  .pagination { flex-wrap: wrap; }
+  .topCardMeta { flex-wrap: wrap; }
+  .titleLink, .titleSub { overflow-wrap: anywhere; }
+
+  .topCard {
+    grid-template-rows: auto auto minmax(calc(14px * 1.65 * 2), 1fr) auto;
+    padding: 16px;
+  }
+
+  .topCardMeta { margin-bottom: 12px; }
+  .topCardTitle { margin-bottom: 8px; }
+
+  .topCardBody {
+    min-height: calc(14px * 1.65 * 2);
+    max-height: calc(14px * 1.65 * 2);
+    margin-bottom: 0;
+  }
+
+  .topCardBottom {
+    margin-top: 12px;
+    padding-top: 10px;
+  }
+
+  .topCard .likeButton { min-height: 28px; }
 }

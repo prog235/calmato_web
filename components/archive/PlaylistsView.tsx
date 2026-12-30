@@ -26,12 +26,12 @@ function PlaylistCard({ playlist, layout }: { playlist: PlaylistDP; layout: Play
     "/thumbnails/default.png";
 
   return (
-    <Link key={playlist.slug} href={`/archive/${playlist.slug}`}>
-      <div className={layout === "wide" ? "w-full" : "w-[300px] shrink-0"}>
+    <Link key={playlist.slug} href={`/archive/${playlist.slug}`} className={layout === "wide" ? "block min-w-0" : "block shrink-0"}>
+      <div className={layout === "wide" ? "w-full" : "w-[min(300px,calc(100vw-48px))] shrink-0"}>
         <div
           className={[
             "relative overflow-hidden rounded-lg card-shadow group",
-            layout === "wide" ? "aspect-video" : "h-[300px]",
+            layout === "wide" ? "aspect-video" : "aspect-square",
           ].join(" ")}
         >
           <Image
@@ -143,7 +143,7 @@ export default function PlaylistsView({
                       key={type}
                       type="button"
                       onClick={() => setLayout(type)}
-                      className="flex h-7 items-center justify-center text-white/50 transition hover:text-white"
+                      className="flex h-11 w-11 items-center justify-center text-white/50 sm:h-7 sm:w-7 transition hover:text-white"
                       aria-label={type === "wide" ? "유튜브 비율 보기" : "기본 카드 보기"}
                       aria-pressed={active}
                       title={type === "wide" ? "유튜브 비율 보기" : "기본 카드 보기"}

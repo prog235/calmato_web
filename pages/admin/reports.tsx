@@ -1,3 +1,4 @@
+import responsive from "@/styles/responsive.module.css";
 import type { GetServerSideProps } from "next";
 import Head from "next/head";
 import Link from "next/link";
@@ -529,7 +530,7 @@ export default function AdminReportsPage({ admin }: AdminReportsPageProps) {
         <title>Report Admin | Calmato</title>
       </Head>
 
-      <main className="min-h-screen bg-[#0a0a0a] page-gutter pb-20 pt-28 text-white">
+      <main className={`min-h-screen bg-[#0a0a0a] page-gutter pb-20 pt-28 text-white ${responsive.adminPage}`}>
         <div className="flex w-full flex-col gap-8">
           <header className="flex flex-col gap-5 border-b border-white/10 pb-7 md:flex-row md:items-end md:justify-between">
             <div>

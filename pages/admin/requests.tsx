@@ -1,3 +1,4 @@
+import responsive from "@/styles/responsive.module.css";
 import type { GetServerSideProps } from "next";
 import Head from "next/head";
 import Link from "next/link";
@@ -226,7 +227,7 @@ export default function AdminRequestsPage({ admin }: AdminRequestsPageProps) {
         <title>Request Admin | Calmato</title>
       </Head>
 
-      <main className="min-h-screen bg-[#0a0a0a] page-gutter pb-20 pt-28 text-white">
+      <main className={`min-h-screen bg-[#0a0a0a] page-gutter pb-20 pt-28 text-white ${responsive.adminPage}`}>
         <div className="flex w-full flex-col gap-7">
           <header className="border-b border-white/10 pb-6">
             <div className="mb-4 flex flex-wrap items-center gap-3">
@@ -299,21 +300,21 @@ export default function AdminRequestsPage({ admin }: AdminRequestsPageProps) {
             </div>
 
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[1040px] border-collapse text-left">
-                <thead className="border-b border-white/10 bg-white/[0.025] text-xs font-medium uppercase tracking-[0.08em] text-white/35">
-                  <tr>
-                    <th className="w-20 px-5 py-3">Rank</th>
-                    <th className="px-5 py-3">Request</th>
-                    <th className="w-28 px-5 py-3">Likes</th>
-                    <th className="w-44 px-5 py-3">Current Date</th>
-                    <th className="w-72 px-5 py-3">Top 3 Upload Date</th>
-                    <th className="w-48 px-5 py-3">Actions</th>
+              <table role="table" className={`w-full min-w-[1040px] border-collapse text-left ${responsive.recordTable}`}>
+                <thead role="rowgroup" className="border-b border-white/10 bg-white/[0.025] text-xs font-medium uppercase tracking-[0.08em] text-white/35">
+                  <tr role="row">
+                    <th role="columnheader" className="w-20 px-5 py-3">Rank</th>
+                    <th role="columnheader" className="px-5 py-3">Request</th>
+                    <th role="columnheader" className="w-28 px-5 py-3">Likes</th>
+                    <th role="columnheader" className="w-44 px-5 py-3">Current Date</th>
+                    <th role="columnheader" className="w-72 px-5 py-3">Top 3 Upload Date</th>
+                    <th role="columnheader" className="w-48 px-5 py-3">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/8">
+                <tbody role="rowgroup" className="divide-y divide-white/8">
                   {loading ? (
-                    <tr>
-                      <td colSpan={6} className="px-5 py-14 text-center text-sm text-white/45">
+                    <tr role="row">
+                      <td role="cell" colSpan={6} className="px-5 py-14 text-center text-sm text-white/45">
                         <span className="inline-flex items-center gap-2">
                           <Loader2 size={16} className="animate-spin" />
                           불러오는 중
@@ -321,8 +322,8 @@ export default function AdminRequestsPage({ admin }: AdminRequestsPageProps) {
                       </td>
                     </tr>
                   ) : requests.length === 0 ? (
-                    <tr>
-                      <td colSpan={6} className="px-5 py-14 text-center text-sm text-white/45">
+                    <tr role="row">
+                      <td role="cell" colSpan={6} className="px-5 py-14 text-center text-sm text-white/45">
                         표시할 곡 신청이 없습니다.
                       </td>
                     </tr>
@@ -335,7 +336,7 @@ export default function AdminRequestsPage({ admin }: AdminRequestsPageProps) {
                       const contentPreview = stripHtml(request.content);
 
                       return (
-                        <tr
+                        <tr role="row"
                           key={request.id}
                           className={`transition ${
                             isTopThree
@@ -343,7 +344,7 @@ export default function AdminRequestsPage({ admin }: AdminRequestsPageProps) {
                               : "hover:bg-white/[0.035]"
                           }`}
                         >
-                          <td className="px-5 py-4 align-top">
+                          <td role="cell" data-label="순위" className="px-5 py-4 align-top">
                             <div className="flex items-center gap-2">
                               <span
                                 className={`inline-flex h-8 min-w-8 items-center justify-center rounded-md border px-2 text-sm font-semibold ${
@@ -361,7 +362,7 @@ export default function AdminRequestsPage({ admin }: AdminRequestsPageProps) {
                               )}
                             </div>
                           </td>
-                          <td className="px-5 py-4 align-top">
+                          <td role="cell" data-label="신청곡" className="px-5 py-4 align-top">
                             <div className="max-w-xl">
                               <button
                                 type="button"
@@ -383,19 +384,19 @@ export default function AdminRequestsPage({ admin }: AdminRequestsPageProps) {
                               </p>
                             </div>
                           </td>
-                          <td className="px-5 py-4 align-top">
+                          <td role="cell" data-label="좋아요" className="px-5 py-4 align-top">
                             <span className="inline-flex items-center gap-1.5 text-sm font-medium text-white/75">
                               <Heart size={15} strokeWidth={1.8} />
                               {(request.like_count ?? 0).toLocaleString()}
                             </span>
                           </td>
-                          <td className="px-5 py-4 align-top">
+                          <td role="cell" data-label="현재 업로드 날짜" className="px-5 py-4 align-top">
                             <span className="inline-flex items-center gap-1.5 text-sm text-white/55">
                               <CalendarClock size={15} strokeWidth={1.8} />
                               {formatUploadDate(request.upload_date)}
                             </span>
                           </td>
-                          <td className="px-5 py-4 align-top">
+                          <td role="cell" data-label="업로드 날짜 지정" className="px-5 py-4 align-top">
                             <div className="flex items-center gap-2">
                               <input
                                 type="date"
@@ -424,7 +425,7 @@ export default function AdminRequestsPage({ admin }: AdminRequestsPageProps) {
                               </button>
                             </div>
                           </td>
-                          <td className="px-5 py-4 align-top">
+                          <td role="cell" data-label="작업" className="px-5 py-4 align-top">
                             <div className="flex items-center gap-2">
                               <button
                                 type="button"

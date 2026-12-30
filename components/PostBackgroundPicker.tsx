@@ -98,6 +98,13 @@ export default function PostBackgroundPicker({
     if (open) setDraftSelection(selection);
   }, [open, selection]);
 
+  useEffect(() => {
+    if (!open) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = previousOverflow; };
+  }, [open]);
+
   const preview = useMemo(
     () =>
       resolvePostBackgroundPreview(draftSelection, {
@@ -149,8 +156,8 @@ export default function PostBackgroundPicker({
   }
 
   return (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/72 px-3 py-3 text-white backdrop-blur-sm sm:px-6 sm:py-5 lg:px-8">
-      <div className="flex max-h-[calc(100dvh-1.5rem)] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-white/12 bg-[#0a0a0a] shadow-[0_28px_100px_rgba(0,0,0,0.72)] sm:max-h-[calc(100vh-2.5rem)] lg:h-[min(84vh,860px)]">
+    <div role="dialog" aria-modal="true" aria-label="게시물 배경 설정" className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/72 px-3 py-3 text-white backdrop-blur-sm sm:px-6 sm:py-5 lg:px-8">
+      <div className="flex max-h-[calc(100dvh-1.5rem)] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-white/12 bg-[#0a0a0a] shadow-[0_28px_100px_rgba(0,0,0,0.72)] sm:max-h-[calc(100dvh-2.5rem)] lg:h-[min(84dvh,860px)]">
         <div className="flex items-center justify-between gap-4 border-b border-white/10 px-4 py-3 sm:px-6 sm:py-4">
           <div>
             <div className="flex items-center gap-2 text-sm font-semibold text-white/88 mt-2">
@@ -164,14 +171,14 @@ export default function PostBackgroundPicker({
           <button
             type="button"
             onClick={onClose}
-            className="flex h-9 w-9 items-center justify-center rounded-lg text-white/55 transition hover:bg-white/[0.08] hover:text-white"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-white/55 transition hover:bg-white/[0.08] hover:text-white"
             aria-label="배경 설정 닫기"
           >
             <X size={17} aria-hidden="true" />
           </button>
         </div>
 
-        <div className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto lg:grid-cols-[minmax(0,1fr)_500px] lg:overflow-hidden">
+        <div className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto overscroll-contain lg:grid-cols-[minmax(0,1fr)_500px] lg:overflow-hidden">
           <div className="space-y-7 border-b border-white/10 p-4 sm:space-y-8 sm:p-6 lg:min-h-0 lg:overflow-y-auto lg:border-b-0 lg:border-r lg:border-white/10">
             <section>
               <div className="mb-3 text-xs font-medium uppercase tracking-[0.16em] text-white/38">
@@ -335,10 +342,10 @@ export default function PostBackgroundPicker({
               </div>
             </div>
 
-            <div className="mt-4 flex items-center justify-between gap-4 border-y border-white/8 py-4">
+            <div className="mt-4 flex min-w-0 items-center justify-between gap-4 border-y border-white/8 py-4">
               <div>
                 <div className="text-xs text-white/35">Selected</div>
-                <div className="mt-1 max-w-[320px] truncate text-sm text-white/76">
+                <div className="mt-1 max-w-[min(320px,60vw)] truncate text-sm text-white/76">
                   {selectedLabel}
                 </div>
               </div>
@@ -352,14 +359,14 @@ export default function PostBackgroundPicker({
               <button
                 type="button"
                 onClick={onClose}
-                className="h-10 rounded-xl px-4 text-sm text-white/58 ring-1 ring-white/10 transition hover:bg-white/[0.08] hover:text-white/80"
+                className="min-h-11 rounded-xl px-4 text-sm text-white/58 ring-1 ring-white/10 transition hover:bg-white/[0.08] hover:text-white/80"
               >
                 취소
               </button>
               <button
                 type="button"
                 onClick={() => onConfirm(draftSelection)}
-                className="h-10 rounded-xl bg-white px-4 text-sm font-medium text-black transition hover:bg-white/85"
+                className="min-h-11 rounded-xl bg-white px-4 text-sm font-medium text-black transition hover:bg-white/85"
               >
                 확인
               </button>

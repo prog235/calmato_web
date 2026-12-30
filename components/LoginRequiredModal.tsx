@@ -50,14 +50,14 @@ export default function LoginRequiredModal({
 
   return (
     <div
-      className="fixed inset-0 z-[1100] flex items-center justify-center bg-black/65 px-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[1100] flex items-center justify-center bg-black/65 p-3 sm:p-6 backdrop-blur-sm"
       onClick={onClose}
       aria-modal="true"
       role="dialog"
       aria-labelledby="login-required-title"
     >
       <div
-        className="w-full max-w-md rounded-2xl border border-white/10 bg-neutral-950 p-6 text-center shadow-2xl"
+        className="max-h-[calc(100dvh-1.5rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-2xl border border-white/10 bg-neutral-950 p-5 sm:p-6 text-center shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <h2 id="login-required-title" className="text-md font-semibold text-white">
@@ -71,14 +71,14 @@ export default function LoginRequiredModal({
           <button
             type="button"
             onClick={handleLogin}
-            className="cursor-pointer rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-black transition hover:opacity-90"
+            className="cursor-pointer min-h-11 rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-black transition hover:opacity-90"
           >
             로그인하기
           </button>
           <button
             type="button"
             onClick={handleExplore}
-            className="cursor-pointer rounded-xl border border-white/10 px-5 py-2.5 text-sm font-medium text-neutral-300 transition hover:bg-white/5 hover:text-white"
+            className="cursor-pointer min-h-11 rounded-xl border border-white/10 px-5 py-2.5 text-sm font-medium text-neutral-300 transition hover:bg-white/5 hover:text-white"
           >
             조금 더 둘러보기
           </button>

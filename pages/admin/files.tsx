@@ -1,3 +1,4 @@
+import responsive from "@/styles/responsive.module.css";
 import type { GetServerSideProps } from "next";
 import Head from "next/head";
 import Link from "next/link";
@@ -280,7 +281,7 @@ export default function AdminFilesPage({ admin }: AdminFilesPageProps) {
         <title>File Admin | Calmato</title>
       </Head>
 
-      <main className="min-h-screen bg-[#0a0a0a] page-gutter pb-20 pt-28 text-white">
+      <main className={`min-h-screen bg-[#0a0a0a] page-gutter pb-20 pt-28 text-white ${responsive.adminPage}`}>
         <div className="flex w-full flex-col gap-7">
           <header className="border-b border-white/10 pb-6">
             <div className="mb-4 flex flex-wrap items-center gap-3">
@@ -400,20 +401,20 @@ export default function AdminFilesPage({ admin }: AdminFilesPageProps) {
             />
 
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[980px] border-collapse text-left">
-                <thead className="border-b border-white/10 bg-white/[0.025] text-xs font-medium uppercase tracking-[0.08em] text-white/35">
-                  <tr>
-                    <th className="w-20 px-5 py-3">Type</th>
-                    <th className="px-5 py-3">File</th>
-                    <th className="w-36 px-5 py-3">Size</th>
-                    <th className="w-48 px-5 py-3">Updated</th>
-                    <th className="w-44 px-5 py-3">Action</th>
+              <table role="table" className={`w-full min-w-[980px] border-collapse text-left ${responsive.recordTable}`}>
+                <thead role="rowgroup" className="border-b border-white/10 bg-white/[0.025] text-xs font-medium uppercase tracking-[0.08em] text-white/35">
+                  <tr role="row">
+                    <th role="columnheader" className="w-20 px-5 py-3">Type</th>
+                    <th role="columnheader" className="px-5 py-3">File</th>
+                    <th role="columnheader" className="w-36 px-5 py-3">Size</th>
+                    <th role="columnheader" className="w-48 px-5 py-3">Updated</th>
+                    <th role="columnheader" className="w-44 px-5 py-3">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/8">
+                <tbody role="rowgroup" className="divide-y divide-white/8">
                   {loading ? (
-                    <tr>
-                      <td colSpan={5} className="px-5 py-14 text-center text-sm text-white/45">
+                    <tr role="row">
+                      <td role="cell" colSpan={5} className="px-5 py-14 text-center text-sm text-white/45">
                         <span className="inline-flex items-center gap-2">
                           <Loader2 size={16} className="animate-spin" />
                           파일 목록을 불러오는 중
@@ -421,8 +422,8 @@ export default function AdminFilesPage({ admin }: AdminFilesPageProps) {
                       </td>
                     </tr>
                   ) : filteredFiles.length === 0 ? (
-                    <tr>
-                      <td colSpan={5} className="px-5 py-14 text-center text-sm text-white/45">
+                    <tr role="row">
+                      <td role="cell" colSpan={5} className="px-5 py-14 text-center text-sm text-white/45">
                         표시할 파일이 없습니다.
                       </td>
                     </tr>
@@ -433,13 +434,13 @@ export default function AdminFilesPage({ admin }: AdminFilesPageProps) {
                       const isReplacing = replacingPath === item.path;
 
                       return (
-                        <tr key={`${item.bucket}/${item.path}`} className="transition hover:bg-white/[0.035]">
-                          <td className="px-5 py-4 align-top">
+                        <tr role="row" key={`${item.bucket}/${item.path}`} className="transition hover:bg-white/[0.035]">
+                          <td role="cell" data-label="파일 유형" className="px-5 py-4 align-top">
                             <span className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-white/10 bg-white/[0.035] text-white/55">
                               <Icon size={18} strokeWidth={1.8} />
                             </span>
                           </td>
-                          <td className="px-5 py-4 align-top">
+                          <td role="cell" data-label="파일" className="px-5 py-4 align-top">
                             <div className="flex items-start gap-3">
                               {kind === "image" && (
                                 <img
@@ -458,13 +459,13 @@ export default function AdminFilesPage({ admin }: AdminFilesPageProps) {
                               </div>
                             </div>
                           </td>
-                          <td className="px-5 py-4 align-top text-sm text-white/55">
+                          <td role="cell" data-label="크기" className="px-5 py-4 align-top text-sm text-white/55">
                             {formatBytes(item.size)}
                           </td>
-                          <td className="px-5 py-4 align-top text-sm text-white/55">
+                          <td role="cell" data-label="수정일" className="px-5 py-4 align-top text-sm text-white/55">
                             {formatDateTime(item.updatedAt)}
                           </td>
-                          <td className="px-5 py-4 align-top">
+                          <td role="cell" data-label="작업" className="px-5 py-4 align-top">
                             <button
                               type="button"
                               onClick={() => openReplacePicker(item)}

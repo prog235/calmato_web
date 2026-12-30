@@ -142,13 +142,13 @@ export default function RequestCreateModal({
 
   return (
     <div
-      className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/72 px-4 py-8 backdrop-blur-sm"
+      className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/72 p-3 sm:px-6 sm:py-6 backdrop-blur-sm"
       onClick={onClose}
       aria-modal="true"
       role="dialog"
     >
       <div
-        className="relative w-full max-w-xl overflow-hidden rounded-2xl border border-white/14 bg-[#111214]/95 p-6 shadow-[0_24px_72px_rgba(0,0,0,0.65)] sm:p-7"
+        className="relative max-h-[calc(100dvh-1.5rem)] w-full max-w-xl overflow-y-auto overscroll-contain rounded-2xl sm:max-h-[calc(100dvh-3rem)] border border-white/14 bg-[#111214]/95 p-5 sm:p-6 shadow-[0_24px_72px_rgba(0,0,0,0.65)] sm:p-7"
         onClick={(e) => e.stopPropagation()}
       >
         <div
@@ -163,17 +163,17 @@ export default function RequestCreateModal({
         <button
           type="button"
           onClick={onClose}
-          className="absolute right-5 top-5 z-10 flex h-10 w-10 items-center justify-center rounded-full text-white/58 transition hover:bg-white/8 hover:text-white"
+          className="absolute right-3 top-3 z-10 flex h-11 w-11 sm:right-5 sm:top-5 lg:h-10 lg:w-10 items-center justify-center rounded-full text-white/58 transition hover:bg-white/8 hover:text-white"
           aria-label="닫기"
         >
           <X size={22} strokeWidth={1.7} />
         </button>
 
-        <div className="relative mb-5">
+        <div className="relative mb-5 pr-8">
           <p className="text-xs uppercase tracking-[0.34em] text-[#d2a65d]">
             SONG REQUEST
           </p>
-          <h2 className="mt-4 text-3xl font-bold tracking-tight text-white">
+          <h2 className="mt-4 break-words text-2xl font-medium tracking-tight sm:text-3xl lg:font-bold text-white">
             {isEditMode ? "Edit Request" : "Request a Song"}
           </h2>
           <p className="mt-3 text-md leading-relaxed text-white/58">
@@ -222,7 +222,7 @@ export default function RequestCreateModal({
               onChange={(e) => setContent(e.target.value)}
               placeholder="어떤 분위기로 듣고 싶은지 자유롭게 적어주세요."
               rows={6}
-              className="w-full resize-none border-0 border-b border-white/12 bg-transparent px-0 py-3 text-white outline-none transition placeholder:text-white/30 focus:border-[#d2a65d]/55"
+              className="h-28 w-full resize-none border-0 sm:h-40 lg:h-auto border-b border-white/12 bg-transparent px-0 py-3 text-white outline-none transition placeholder:text-white/30 focus:border-[#d2a65d]/55"
               maxLength={1000}
             />
           </div>
@@ -231,7 +231,7 @@ export default function RequestCreateModal({
             <p className="text-sm text-red-400">{errorMessage}</p>
           ) : null}
 
-          <div className="flex items-center justify-end gap-3">
+          <div className="flex flex-wrap items-center justify-end gap-3">
             <button
               type="button"
               onClick={onClose}

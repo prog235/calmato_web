@@ -1,3 +1,4 @@
+import responsive from "@/styles/responsive.module.css";
 import type { GetServerSideProps } from "next";
 import Head from "next/head";
 import Link from "next/link";
@@ -10,6 +11,8 @@ import {
   useState,
 } from "react";
 import {
+  ArrowUp,
+  ArrowDown,
   CheckCircle2,
   GripVertical,
   Image as ImageIcon,
@@ -244,6 +247,15 @@ export default function AdminPlaylistsPage({
     setSelectedTrackIds((prev) => prev.filter((id) => id !== trackId));
   }
 
+  function shiftSelectedTrack(trackId: number, offset: number) {
+    setSelectedTrackIds((previous) => {
+      const from = previous.indexOf(trackId);
+      const to = from + offset;
+      if (from < 0 || to < 0 || to >= previous.length) return previous;
+      return moveItem(previous, from, to);
+    });
+  }
+
   function onSelectedTrackDrop(targetTrackId: number) {
     if (draggingTrackId === null || draggingTrackId === targetTrackId) {
       setDraggingTrackId(null);
@@ -368,7 +380,7 @@ export default function AdminPlaylistsPage({
         <title>Playlist Admin | Calmato</title>
       </Head>
 
-      <main className="min-h-screen bg-[#0a0a0a] page-gutter pb-20 pt-28 text-white">
+      <main className={`min-h-screen bg-[#0a0a0a] page-gutter pb-20 pt-28 text-white ${responsive.adminPage}`}>
         <div className="flex w-full flex-col gap-8">
           <header className="flex flex-col gap-5 border-b border-white/10 pb-7 md:flex-row md:items-end md:justify-between">
             <div>
@@ -561,7 +573,7 @@ export default function AdminPlaylistsPage({
               </label>
             </div>
 
-            <section className="mt-8 grid gap-5 lg:grid-cols-[1fr_360px]">
+            <section className="mt-8 grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,360px)]">
               <div className="rounded-md border border-white/10 bg-black/16 p-4">
                 <div className="flex items-center justify-between gap-3">
                   <h3 className="text-sm font-medium text-white/72">트랙 선택</h3>
@@ -673,7 +685,7 @@ export default function AdminPlaylistsPage({
                       onDragOver={(e) => e.preventDefault()}
                       onDrop={() => onSelectedTrackDrop(track.id)}
                       onDragEnd={() => setDraggingTrackId(null)}
-                      className={`flex cursor-grab items-center gap-3 rounded-md border px-3 py-3 transition active:cursor-grabbing ${
+                      className={`flex flex-wrap cursor-grab items-center gap-3 lg:flex-nowrap rounded-md border px-3 py-3 transition active:cursor-grabbing ${
                         draggingTrackId === track.id
                           ? "border-white/35 bg-white/[0.08] opacity-70"
                           : "border-white/10 bg-white/[0.035]"
@@ -703,6 +715,10 @@ export default function AdminPlaylistsPage({
                       >
                         <X size={16} strokeWidth={1.8} />
                       </button>
+                      <div className="flex basis-full justify-end gap-2 lg:hidden">
+                        <button type="button" disabled={index === 0} onClick={() => shiftSelectedTrack(track.id, -1)} aria-label={`${track.title} 위로 이동`} className="flex h-11 w-11 items-center justify-center rounded-md border border-white/10 text-white/65 disabled:opacity-25"><ArrowUp size={17} /></button>
+                        <button type="button" disabled={index === selectedTracks.length - 1} onClick={() => shiftSelectedTrack(track.id, 1)} aria-label={`${track.title} 아래로 이동`} className="flex h-11 w-11 items-center justify-center rounded-md border border-white/10 text-white/65 disabled:opacity-25"><ArrowDown size={17} /></button>
+                      </div>
                     </div>
                   ))}
                 </div>

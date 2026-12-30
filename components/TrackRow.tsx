@@ -22,6 +22,7 @@ interface Props {
 }
 
 export default function TrackRow({ track }: Props) {
+  const [coverTarget, setCoverTarget] = useState<HTMLDivElement | null>(null);
   const [open, setOpen] = useState(false);
   const [playback, setPlayback] = useState({ playing: false, progress: 0 });
 
@@ -103,6 +104,7 @@ export default function TrackRow({ track }: Props) {
         <div className="flex items-center min-w-0 flex-1">
           {/* 썸네일 스페이서: 배경 진행도와 동기화 */}
           <motion.div
+            ref={setCoverTarget}
             className={styles.coverSpacer}
             style={{ width: spacerW, marginRight: spacerMR }}
           >
@@ -117,8 +119,8 @@ export default function TrackRow({ track }: Props) {
           </motion.div>
 
 
-          <div className="min-w-0 space-y-1 pl-1">
-            <h3 className="text-sm sm:text-base font-semibold truncate" title={track.title}>{track.title}</h3>
+          <div className="min-w-0 flex-1 space-y-1 pl-1">
+            <h3 className="text-sm sm:text-base font-medium sm:font-semibold truncate" title={track.title}>{track.title}</h3>
             {track.subtitle && <p className="text-xs sm:text-sm subtext truncate" title={track.subtitle}>{track.subtitle}</p>}
           </div>
         </div>
@@ -126,6 +128,7 @@ export default function TrackRow({ track }: Props) {
         <div className={styles.playerPill}>
           <SimplePlayer
             track={track}
+            mobilePlayTarget={coverTarget}
             onPlaybackChange={setPlayback}
             detailsOpen={open}
             detailsId={mounted ? panelId : undefined}

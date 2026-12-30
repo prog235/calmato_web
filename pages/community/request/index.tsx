@@ -509,8 +509,8 @@ function RequestListRow({
   onDelete,
 }: RequestListRowProps) {
   return (
-    <tr>
-      <td className={styles.titleCell}>
+    <tr role="row">
+      <td role="cell" data-label="곡 제목" className={styles.titleCell}>
         <button
           type="button"
           className={styles.titleLinkButton}
@@ -520,9 +520,9 @@ function RequestListRow({
           <span className={styles.titleSub}>{item.subtitle}</span>
         </button>
       </td>
-      <td>{item.nickname}</td>
-      <td>{formatDate(item.created_at)}</td>
-      <td className={styles.likeCell}>
+      <td role="cell" data-label="작성자">{item.nickname}</td>
+      <td role="cell" data-label="작성일">{formatDate(item.created_at)}</td>
+      <td role="cell" data-label="좋아요" className={styles.likeCell}>
         <button
           type="button"
           className={`${styles.likeButton} ${liked ? styles.liked : ""}`}
@@ -537,7 +537,7 @@ function RequestListRow({
           <span>{item.like_count.toLocaleString()}</span>
         </button>
       </td>
-      <td className={styles.actionCell}>
+      <td role="cell" data-label="관리" className={styles.actionCell}>
         {isOwn ? (
           <span className={styles.requestActions}>
             <button
@@ -968,7 +968,7 @@ export default function RequestPage({
             <div className={heroStyles.heroOverlay} />
             <div className={heroStyles.heroContent}>
               <h1>Community</h1>
-              <div className="mx-auto mb-4 h-px w-64 bg-gradient-to-r from-transparent via-white/80 to-transparent" />
+              <div className="mx-auto mb-2 h-px w-40 sm:mb-4 sm:w-64 bg-gradient-to-r from-transparent via-white/80 to-transparent" />
               <p>여러분이 간직했던 선곡을 나누는 공간입니다</p>
               <p>천천히 이야기를 남겨 주세요</p>
             </div>
@@ -1054,17 +1054,17 @@ export default function RequestPage({
           </div>
 
           <div className={styles.tableWrap}>
-            <table className={styles.requestTable}>
-              <thead>
-                <tr>
-                  <th>곡 제목</th>
-                  <th>작성자</th>
-                  <th>작성일</th>
-                  <th>좋아요</th>
-                  <th>관리</th>
+            <table role="table" className={styles.requestTable}>
+              <thead role="rowgroup">
+                <tr role="row">
+                  <th role="columnheader">곡 제목</th>
+                  <th role="columnheader">작성자</th>
+                  <th role="columnheader">작성일</th>
+                  <th role="columnheader">좋아요</th>
+                  <th role="columnheader">관리</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody role="rowgroup">
                 {listRequests.length > 0 ? (
                   listRequests.map((item) => (
                     <RequestListRow
@@ -1081,8 +1081,8 @@ export default function RequestPage({
                     />
                   ))
                 ) : (
-                  <tr>
-                    <td colSpan={5} className={styles.emptyRow}>
+                  <tr role="row">
+                    <td role="cell" colSpan={5} className={styles.emptyRow}>
                       아직 등록된 곡 신청이 없습니다.
                     </td>
                   </tr>
