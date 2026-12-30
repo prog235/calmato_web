@@ -3,6 +3,7 @@ import { type CSSProperties, useEffect, useId, useMemo, useRef, useState } from 
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { supabase } from "@/lib/supabaseClient";
 import detailStyles from "@/styles/wallpaperDetail.module.css";
+import toolbarStyles from "@/styles/thumbnailToolbar.module.css";
 
 type Wallpaper = {
   id?: number | string;
@@ -14,6 +15,7 @@ type Wallpaper = {
   name?: string | null;
   subtitle?: string | null;
   description?: string | null;
+  ai_used?: boolean | null;
   [key: string]: unknown;
 };
 
@@ -21,9 +23,9 @@ type FolderFilter = "all" | "created" | "taken";
 
 const WALLPAPERS_BUCKET = "wallpapers";
 const folderFilters: { value: FolderFilter; label: string }[] = [
-  { value: "all", label: "전체" },
-  { value: "created", label: "제작 이미지" },
-  { value: "taken", label: "직접 촬영" },
+  { value: "all", label: "All" },
+  { value: "created", label: "Created" },
+  { value: "taken", label: "Taken" },
 ];
 
 const labelMap: Record<string, string> = {
@@ -61,6 +63,7 @@ const hiddenDetailKeys = new Set([
   "created_at",
   "width",
   "height",
+  "ai_used",
 ]);
 
 function getWallpaperUrl(path?: string | null) {
@@ -118,15 +121,19 @@ function getDownloadName(path: string) {
   return path.split("/").pop() ?? "calmato-wallpaper.jpg";
 }
 
-function getOriginText(path?: string | null) {
+function getOriginText(path?: string | null, aiUsed?: boolean | null) {
   const folder = getFolder(path);
-
-  if (folder === "created") {
-    return 'Calmato에서 AI를 활용하여 제작한 이미지입니다.';
-  }
 
   if (folder === "taken") {
     return 'Calmato에서 직접 촬영한 이미지입니다.';
+  }
+
+  if (aiUsed === false) {
+    return 'Calmato에서 직접 제작한 이미지입니다.';
+  }
+
+  if (folder === "created") {
+    return 'Calmato에서 AI를 활용하여 제작한 이미지입니다.';
   }
 
   return "Calmato에서 제작한 이미지입니다.";
@@ -310,7 +317,7 @@ function WallpaperDetail({ wallpapers, initialWallpaper, onClose }: { wallpapers
               <>
                 <button type="button" disabled={downloading} onClick={() => { setStage("preview"); setError(null); setAccepted(false); }} className="flex min-h-11 items-center gap-2 text-sm text-white/60 hover:text-white disabled:opacity-40"><ArrowLeft size={16} /> 사진으로 돌아가기</button>
                 <p className="break-words text-sm text-white/55">{title}</p>
-                <p className="flex items-start gap-3 text-sm leading-7 text-white/80"><Info size={20} className="mt-1 shrink-0" /><span>{getOriginText(path)} 개인 감상 및 소장 목적으로만 저장할 수 있으며, 상업적 사용, 재판매, 재배포, 무단 수정 및 2차 가공은 허용되지 않습니다.</span></p>
+                <p className="flex items-start gap-3 text-sm leading-7 text-white/80"><Info size={20} className="mt-1 shrink-0" /><span>{getOriginText(path, wallpaper.ai_used)} 개인 감상 및 소장 목적으로만 저장할 수 있으며, 상업적 사용, 재판매, 재배포, 무단 수정 및 2차 가공은 허용되지 않습니다.</span></p>
                 <label className="flex min-h-11 cursor-pointer items-start gap-3 text-sm leading-6 text-white/80"><input type="checkbox" checked={accepted} disabled={downloading} onChange={(event) => setAccepted(event.target.checked)} className="mt-1 h-4 w-4 shrink-0 accent-white" />위 안내 사항을 확인했으며, 이에 동의합니다.</label>
                 {error && <p role="alert" className="text-sm text-red-300">{error}</p>}
                 <button type="button" disabled={!accepted || downloading} onClick={download} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-white px-5 text-sm font-medium text-black hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-40"><Download size={17} />{downloading ? "다운로드 중..." : "동의하고 다운로드"}</button>
@@ -360,17 +367,19 @@ export default function ThumbnailsView() {
   const visibleWallpapers = useMemo(() => wallpapers.filter((wallpaper) =>
     (folderFilter === "all" || getFolder(getWallpaperPath(wallpaper)) === folderFilter) && matchesSearch(wallpaper, searchQuery)
   ), [wallpapers, folderFilter, searchQuery]);
+  const activeFilterIndex = folderFilters.findIndex(({ value }) => value === folderFilter);
 
   return (
     <section className="space-y-6" aria-label="이미지 아카이브">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div role="group" aria-label="이미지 분류" className="flex flex-wrap gap-1 rounded-xl bg-white/[0.035] p-1">
-          {folderFilters.map(({ value, label }) => <button key={value} type="button" aria-pressed={folderFilter === value} onClick={() => setFolderFilter(value)} className={`min-h-11 rounded-lg px-3 text-sm transition sm:px-4 ${folderFilter === value ? "bg-white/12 text-white" : "text-white/50 hover:bg-white/5 hover:text-white/80"}`}>{label}</button>)}
+      <div className={toolbarStyles.toolbar}>
+        <div role="group" aria-label="이미지 분류" className={toolbarStyles.filters}>
+          <span aria-hidden="true" className={toolbarStyles.indicator} style={{ transform: `translateX(${activeFilterIndex * 100}%)` }} />
+          {folderFilters.map(({ value, label }) => <button key={value} type="button" aria-pressed={folderFilter === value} onClick={() => setFolderFilter(value)} className={toolbarStyles.filterButton}>{label}</button>)}
         </div>
-        <div className="relative w-full sm:max-w-[320px]">
-          <Search size={17} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-white/40" />
-          <input type="search" aria-label="이미지 제목 또는 부제목 검색" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="제목, 부제목 검색" className="h-11 w-full rounded-xl border border-white/10 bg-white/[0.035] pl-10 pr-10 text-base text-white/85 outline-none placeholder:text-white/35 focus:border-white/40 sm:text-sm" />
-          {searchQuery && <button type="button" onClick={() => setSearchQuery("")} aria-label="검색어 지우기" className="absolute right-0 top-0 flex h-11 w-9 items-center justify-center text-white/60"><X size={16} /></button>}
+        <div className={toolbarStyles.search}>
+          <Search size={15} aria-hidden="true" className={toolbarStyles.searchIcon} />
+          <input type="search" aria-label="이미지 제목 또는 부제목 검색" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="검색" className={toolbarStyles.searchInput} />
+          {searchQuery && <button type="button" onClick={() => setSearchQuery("")} aria-label="검색어 지우기" className={toolbarStyles.clearButton}><X size={15} /></button>}
         </div>
       </div>
       <p aria-live="polite" className="text-xs text-white/45">{loading ? "이미지를 불러오는 중…" : `${visibleWallpapers.length}개의 이미지`}</p>

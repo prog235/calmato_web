@@ -43,6 +43,7 @@ type WallpaperRow = {
   image_path: string | null;
   title: string | null;
   subtitle: string | null;
+  ai_used: boolean | null;
 };
 
 type WallpaperFormState = {
@@ -53,6 +54,7 @@ type WallpaperFormState = {
   height: string;
   type: string;
   colorMode: string;
+  aiUsed: boolean | null;
 };
 
 const initialForm: WallpaperFormState = {
@@ -63,6 +65,7 @@ const initialForm: WallpaperFormState = {
   height: "",
   type: "",
   colorMode: "sRGB",
+  aiUsed: null,
 };
 
 function safeFileName(name: string) {
@@ -128,6 +131,7 @@ export default function AdminWallpapersPage({ admin }: AdminWallpapersPageProps)
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(
     null
   );
+  const aiUsed = form.folder === "taken" ? false : form.aiUsed;
 
   const canSubmit = useMemo(() => {
     return (
@@ -170,7 +174,7 @@ export default function AdminWallpapersPage({ admin }: AdminWallpapersPageProps)
 
     const { data, error } = await supabase
       .from("wallpapers")
-      .select("id, created_at, width, height, type, color_mode, image_path, title, subtitle")
+      .select("id, created_at, width, height, type, color_mode, image_path, title, subtitle, ai_used")
       .order("created_at", { ascending: false });
 
     if (error) {
@@ -267,8 +271,9 @@ export default function AdminWallpapersPage({ admin }: AdminWallpapersPageProps)
           type: form.type.trim(),
           color_mode: form.colorMode.trim(),
           image_path: storagePath,
+          ai_used: aiUsed,
         })
-        .select("id, created_at, width, height, type, color_mode, image_path, title, subtitle")
+        .select("id, created_at, width, height, type, color_mode, image_path, title, subtitle, ai_used")
         .single();
 
       if (insertError) {
@@ -398,6 +403,25 @@ export default function AdminWallpapersPage({ admin }: AdminWallpapersPageProps)
                     <option value="created">created</option>
                     <option value="taken">taken</option>
                   </select>
+                </label>
+
+                <label className="block">
+                  <span className="mb-2 block text-sm text-white/60">AI 사용 여부</span>
+                  <select
+                    value={aiUsed === null ? "unspecified" : String(aiUsed)}
+                    onChange={(event) => updateField("aiUsed", event.target.value === "unspecified" ? null : event.target.value === "true")}
+                    disabled={form.folder === "taken" || submitting}
+                    className="h-11 w-full rounded-lg border border-white/10 bg-[#111] px-3 text-sm text-white outline-none focus:border-white/30 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    <option value="unspecified">미지정</option>
+                    <option value="true">AI 활용 제작</option>
+                    <option value="false">AI 미사용 (직접 제작)</option>
+                  </select>
+                  <span className="mt-2 block text-xs leading-5 text-white/40">
+                    {form.folder === "taken"
+                      ? "직접 촬영한 이미지는 AI 미사용으로 자동 저장됩니다."
+                      : "미지정이면 기존처럼 다운로드 시 AI 활용 제작으로 안내됩니다."}
+                  </span>
                 </label>
 
                 <div className="grid gap-4 md:grid-cols-2">
@@ -564,6 +588,10 @@ export default function AdminWallpapersPage({ admin }: AdminWallpapersPageProps)
                                 {wallpaper.width ?? "-"} x {wallpaper.height ?? "-"} ·{" "}
                                 {wallpaper.type ?? "-"} · {wallpaper.color_mode ?? "-"}
                               </dd>
+                            </div>
+                            <div className="flex gap-2">
+                              <dt className="shrink-0 text-white/30">AI 사용</dt>
+                              <dd>{wallpaper.ai_used === true ? "활용" : wallpaper.ai_used === false ? "미사용" : "미지정"}</dd>
                             </div>
                             <div className="flex gap-2">
                               <dt className="text-white/30">created</dt>

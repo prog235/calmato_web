@@ -338,11 +338,12 @@ function AboutPrinciplesSlide({
             }}
             exit={{ opacity: 0, y: -14 }}
             transition={{ duration: 0.7, ease: "easeInOut" }}
-            className="relative z-10 flex min-h-full flex-col items-center justify-center page-gutter pb-24 pt-6 sm:pt-8"
+            className="relative z-10 gap-6 flex min-h-full flex-col items-center justify-center page-gutter pb-24 pt-6 sm:pt-8"
           >
-            <div>
-              <p className="max-w-3xl text-[18px] leading-7 text-white/92 sm:text-[22px] sm:leading-8 lg:text-[24px]">
-                Crafting space with sound, enhancing depth with scenes
+            <div className="w-full min-w-0 max-w-3xl">
+              <p className="text-[24px] leading-8 text-white/92">
+                <span className="inline-block max-w-full">Crafting space with sound,</span>{" "}
+                <span className="inline-block max-w-full">enhancing depth with scenes</span>
               </p>
               <p className="mt-3 break-keep text-[13px] leading-6 text-white/55 sm:mt-4 sm:text-[15px] lg:text-[16px]">
                 소리로 공간을 창조하고, 장면으로 깊이를 더하다

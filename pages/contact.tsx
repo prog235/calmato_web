@@ -1,5 +1,5 @@
 import styles from "@/styles/contactPage.module.css";
-import { ArrowUpRight, Mail } from "lucide-react";
+import { ArrowUpRight} from "lucide-react";
 import { useState } from "react";
 import emailjs from "emailjs-com";
 
@@ -43,7 +43,7 @@ export default function Contact() {
     <main className={`${styles.page} page-gutter`}>
       <div className={styles.layout}>
         <header className={styles.intro}>
-          <p className={styles.eyebrow}>CONTACT · CALMATO</p>
+          <p className={styles.eyebrow}>CONTACT</p>
           <div className={styles.rule} />
           <p className={styles.description}>협업 문의, 궁금한 점, 버그/오류 제보 등이 있다면<br className="hidden sm:block" /> 편하게 남겨주세요. 차분히 읽고 답하겠습니다.</p>
         </header>
@@ -61,7 +61,7 @@ export default function Contact() {
           </div>
           <label className={styles.field}>
             <span>문의 내용</span>
-            <textarea placeholder="나누고 싶은 이야기를 자유롭게 적어주세요." value={message} onChange={(e) => setMessage(e.target.value)} rows={6} required />
+            <textarea placeholder="자유롭게 적어주세요." value={message} onChange={(e) => setMessage(e.target.value)} rows={6} required />
           </label>
           <div className={styles.formFooter}>
             <p>입력하신 이메일로 답장을 드립니다.</p>

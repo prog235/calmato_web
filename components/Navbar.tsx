@@ -397,11 +397,11 @@ export default function Navbar() {
               {isEditingNickname ? "수정 취소" : "닉네임 변경"}
             </button>
 
-            <div className="mt-5 border-t border-white/10 pt-5">
+            <div className="mt-3 flex justify-center border-t border-white/10 py-[14px]">
               <button
                 type="button"
                 onClick={logout}
-                className="min-h-11 text-sm text-white/45 transition hover:text-white/80"
+                className="inline-flex h-7 items-center text-sm text-white/45 transition hover:text-white/80"
               >
                 로그아웃
               </button>
@@ -635,7 +635,8 @@ export default function Navbar() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.45, ease: "easeInOut" }}
-              className="absolute right-0 top-14 z-50 max-h-[calc(100dvh-7rem)] min-h-[min(380px,calc(100dvh-7rem))] w-[280px] max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain origin-top-right rounded-2xl border border-white/15 bg-[#151515]/90 p-7 text-center shadow-[0_30px_80px_rgba(0,0,0,0.88),0_0_0_1px_rgba(255,255,255,0.05),0_0_36px_rgba(255,255,255,0.08)] backdrop-blur-md"
+              data-state={profile.state}
+              className="absolute right-0 top-14 z-50 max-h-[calc(100dvh-7rem)] min-h-[min(380px,calc(100dvh-7rem))] w-[280px] max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain origin-top-right rounded-2xl border border-white/15 bg-[#151515]/90 p-7 pb-0 text-center shadow-[0_30px_80px_rgba(0,0,0,0.88),0_0_0_1px_rgba(255,255,255,0.05),0_0_36px_rgba(255,255,255,0.08)] backdrop-blur-md data-[state=ready]:min-h-0"
             >
               <button
                 type="button"
@@ -647,13 +648,13 @@ export default function Navbar() {
               </button>
 
               {profile.state === "loading" && (
-                <div className="flex min-h-[334px] items-center justify-center text-sm text-white/55">
+                <div className="flex min-h-[320px] items-center justify-center text-sm text-white/55">
                   프로필을 불러오는 중...
                 </div>
               )}
 
               {profile.state === "error" && (
-                <div className="flex min-h-[334px] items-center justify-center text-sm text-red-300">
+                <div className="flex min-h-[320px] items-center justify-center text-sm text-red-300">
                   {profile.message}
                 </div>
               )}
@@ -738,11 +739,11 @@ export default function Navbar() {
                     {isEditingNickname ? "수정 취소" : "닉네임 변경"}
                   </button>
 
-                  <div className="mt-5 border-t border-white/10 pt-5">
+                  <div className="mt-5 flex justify-center border-t border-white/10 py-[14px]">
                     <button
                       type="button"
                       onClick={logout}
-                      className="min-h-11 text-sm text-white/45 transition hover:text-white/80"
+                      className="inline-flex h-7 items-center text-sm text-white/45 transition hover:text-white/80"
                     >
                       로그아웃
                     </button>
@@ -823,7 +824,7 @@ export default function Navbar() {
                       animate={{ opacity: 1 }}
                       exit={{ opacity: 0 }}
                       transition={{ duration: 0.45, ease: "easeInOut" }}
-                      className="relative rounded-2xl border border-white/12 bg-white/[0.035] p-5 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+                      className="relative rounded-2xl border border-white/12 bg-white/[0.035] p-5 pb-0 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
                     >
                       {renderProfilePanelContent()}
                     </motion.div>
